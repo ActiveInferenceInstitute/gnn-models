@@ -1,0 +1,77 @@
+{
+  "schema": "gnn-model-catalog/v1",
+  "release": "0.1.0",
+  "origin": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation",
+  "revision": "ea5132424026d2d3659acff06abbc2eba990fb67",
+  "record_schema": "gnn-model-record/v1",
+  "models": [
+    {
+      "id": "simple_mdp",
+      "domain": "Fully observable finite Markov decision process",
+      "upstream_path": "input/gnn_files/discrete/simple_mdp.md",
+      "source_sha256": "sha256:e0d5c9850aca787b8fd8345e0b6f095e625ec2e49fa189afe806e93c5b66dc26",
+      "record_sha256": "sha256:71dcdef3fe394dc9d989ddff87bd571344a8a7cbda582df4402a61ff65b54932",
+      "license": "Apache-2.0",
+      "credit": "Daniel Ari Friedman and Generalized Notation Notation contributors",
+      "reference": {
+        "states": [
+          4
+        ],
+        "observations": [
+          4
+        ],
+        "observation": 2,
+        "posterior": [
+          "0",
+          "0",
+          "1",
+          "0"
+        ]
+      },
+      "limitation": "The observation update excludes transition and policy selection."
+    },
+    {
+      "id": "two_state_bistable",
+      "domain": "Noisy binary observation of a latent state",
+      "upstream_path": "input/gnn_files/discrete/two_state_bistable.md",
+      "source_sha256": "sha256:a184fed13b7a446e8193549c206ade9f485cd99034097c3e67277a03fc3cab3d",
+      "record_sha256": "sha256:fe9f314a3126259cee158dc483f08f7a4be13b14a3c152ed6917d7bf22822c1d",
+      "license": "Apache-2.0",
+      "credit": "Daniel Ari Friedman and Generalized Notation Notation contributors",
+      "reference": {
+        "states": [
+          2
+        ],
+        "observations": [
+          2
+        ],
+        "observation": 0,
+        "posterior": [
+          "4/5",
+          "1/5"
+        ]
+      },
+      "limitation": "The symmetric likelihood cannot detect a transposed square matrix by itself."
+    },
+    {
+      "id": "factorized_posterior",
+      "domain": "Two state factors and two observation modalities",
+      "upstream_path": "input/gnn_files/structured/factorized_posterior.md",
+      "source_sha256": "sha256:a8fbf5926bb4b180551f2fb53665e3c679901bc9ea470fa311e7345d41c446ff",
+      "record_sha256": "sha256:bf97d2c9f9fee77a380e35d762201b6a91ad60499ae89dd0a0a86887bc0bd707",
+      "license": "Apache-2.0",
+      "credit": "Daniel Ari Friedman and Generalized Notation Notation contributors",
+      "reference": {
+        "states": [
+          4,
+          2
+        ],
+        "observations": [
+          3,
+          2
+        ]
+      },
+      "limitation": "This entry qualifies the declared factor and modality dimensions only."
+    }
+  ]
+}

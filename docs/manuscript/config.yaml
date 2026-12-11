@@ -1,0 +1,11 @@
+title: "A source-bound reference corpus for Generalized Notation Notation models"
+variables: evidence/variables.json
+evidence:
+  - evidence/study.json
+  - evidence/upstream-corpus.json
+  - scripts/study.py
+  - src/gnn_models/catalog.py
+  - src/gnn_models/data/catalog.json
+  - src/gnn_models/data/records/simple_mdp.json
+  - src/gnn_models/data/records/two_state_bistable.json
+  - src/gnn_models/data/records/factorized_posterior.json

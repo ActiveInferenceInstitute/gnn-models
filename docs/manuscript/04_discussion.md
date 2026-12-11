@@ -1,0 +1,7 @@
+# What the corpus detects and where its coverage ends
+
+A single model can succeed for accidental reasons. Transposing the symmetric bistable likelihood leaves it unchanged, and an identity matrix also equals its transpose. Together these cases can detect lost conditioning and bad observation indexing, but they cannot establish correct likelihood orientation in a backend. An asymmetric, non-square likelihood with distinct column signatures would address that blind spot. The factorized case asks a different question: preserving distinct factor and observation axes is directly testable even where a consumer has no appropriate inference algorithm.
+
+The empirical scope is three model records, one source revision and two static observation updates. No timing or backend-performance comparison follows from the catalog. Upstream changes can add examples or fix model semantics, making both the selection denominator and reference values revision dependent. Stable identifiers and per-artifact digests allow later studies to describe precisely which inputs changed. A downstream engine can use these artifacts to test its numerical behavior and retain its own runtime and tolerance alongside the catalog reference.
+
+The detailed receipt, census, original files, generated figure and reproduction entry point accompany this paper. Together they allow a reviewer to distinguish a change in presentation, model content, reader extraction and numerical interpretation.

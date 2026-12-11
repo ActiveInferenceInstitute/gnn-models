@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gnn-models"
+version = "0.1.0"
+description = "Source-bound reference models for Generalized Notation Notation"
+requires-python = ">=3.14"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = []
+
+[project.scripts]
+gnn-models = "gnn_models.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gnn_models"]

@@ -1,0 +1,1332 @@
+{
+  "compliance": {
+    "errors": [],
+    "valid": true
+  },
+  "compliant": true,
+  "extraction": {
+    "A_matrix": null,
+    "B_matrix": null,
+    "C_vector": null,
+    "D_vector": null,
+    "E_vector": null,
+    "action_variables": [
+      {
+        "comment": "3 possible actions: stay, forward, backward",
+        "dimensions": [
+          3,
+          1
+        ],
+        "name": "u",
+        "type": "float"
+      }
+    ],
+    "adapter_notes": [],
+    "connections": [
+      [
+        "D_f0",
+        ">",
+        "s_f0"
+      ],
+      [
+        "D_f1",
+        ">",
+        "s_f1"
+      ],
+      [
+        "(s_f0, u)",
+        ">",
+        "B_f0"
+      ],
+      [
+        "B_f0",
+        ">",
+        "s_f0"
+      ],
+      [
+        "s_f1",
+        ">",
+        "B_f1"
+      ],
+      [
+        "B_f1",
+        ">",
+        "s_f1"
+      ],
+      [
+        "(s_f0, s_f1)",
+        ">",
+        "A_m0"
+      ],
+      [
+        "A_m0",
+        ">",
+        "o_m0"
+      ],
+      [
+        "s_f0",
+        ">",
+        "A_m1"
+      ],
+      [
+        "A_m1",
+        ">",
+        "o_m1"
+      ],
+      [
+        "C_m0",
+        "-",
+        "o_m0"
+      ],
+      [
+        "C_m1",
+        "-",
+        "o_m1"
+      ]
+    ],
+    "control_factors": [
+      {
+        "comment": "3 possible actions: stay, forward, backward",
+        "dimensions": [
+          3,
+          1
+        ],
+        "index": 0,
+        "name": "u",
+        "role": "factor",
+        "size": 3,
+        "type": "float"
+      }
+    ],
+    "dimension_provenance": {
+      "num_actions": {
+        "source": "ModelParameters",
+        "value": 3
+      },
+      "num_observations": {
+        "source": "ModelParameters",
+        "value": 6
+      },
+      "num_states": {
+        "source": "ModelParameters",
+        "value": 8
+      },
+      "num_timesteps": {
+        "source": "ModelParameters",
+        "value": 15
+      }
+    },
+    "equations": "# Mean-field factorization assumption:\n# Q(s_f0, s_f1) = Q(s_f0) * Q(s_f1)\n#\n# Per-factor updates (coordinate ascent VI):\n# Q(s_f0) = softmax(ln(D_f0) + Σ_m ln(Σ_{s_f1} A_m[s_f0, s_f1] * Q(s_f1)^T * o_m))\n# Q(s_f1) = softmax(ln(D_f1) + Σ_m ln(Σ_{s_f0} A_m[s_f0, s_f1] * Q(s_f0)^T * o_m))\n#\n# Factorized policy posterior:\n# Q(π) = softmax(-G(π))\n# G(π) = Σ_m [E_Q[ln Q(o_m|π) - ln C_m] - H[Q(s_f0|π)] - H[Q(s_f1|π)]]",
+    "extraction_schema_version": "1.0.0",
+    "gnn_section": "ActInfFactorized",
+    "gnn_version": "unknown",
+    "initial_parameterization": {
+      "A_m0": [
+        [
+          [
+            0.7,
+            0.1
+          ],
+          [
+            0.1,
+            0.7
+          ],
+          [
+            0.1,
+            0.1
+          ],
+          [
+            0.1,
+            0.1
+          ]
+        ],
+        [
+          [
+            0.1,
+            0.7
+          ],
+          [
+            0.7,
+            0.1
+          ],
+          [
+            0.1,
+            0.1
+          ],
+          [
+            0.1,
+            0.1
+          ]
+        ],
+        [
+          [
+            0.2,
+            0.2
+          ],
+          [
+            0.2,
+            0.2
+          ],
+          [
+            0.8,
+            0.8
+          ],
+          [
+            0.8,
+            0.8
+          ]
+        ]
+      ],
+      "A_m1": [
+        [
+          0.9,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.9,
+          0.9,
+          0.9
+        ]
+      ],
+      "B_f0": [
+        [
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ]
+        ],
+        [
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.1,
+            0.9,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ],
+          [
+            0.9,
+            0.0,
+            0.0,
+            0.1
+          ]
+        ],
+        [
+          [
+            0.9,
+            0.0,
+            0.0,
+            0.1
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.1,
+            0.9,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ]
+        ]
+      ],
+      "B_f1": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "C_m0": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "C_m1": [
+        0.5,
+        0.5
+      ],
+      "D_f0": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "D_f1": [
+        0.6,
+        0.4
+      ]
+    },
+    "matrices": {
+      "A_m0": [
+        [
+          [
+            0.7,
+            0.1
+          ],
+          [
+            0.1,
+            0.7
+          ],
+          [
+            0.1,
+            0.1
+          ],
+          [
+            0.1,
+            0.1
+          ]
+        ],
+        [
+          [
+            0.1,
+            0.7
+          ],
+          [
+            0.7,
+            0.1
+          ],
+          [
+            0.1,
+            0.1
+          ],
+          [
+            0.1,
+            0.1
+          ]
+        ],
+        [
+          [
+            0.2,
+            0.2
+          ],
+          [
+            0.2,
+            0.2
+          ],
+          [
+            0.8,
+            0.8
+          ],
+          [
+            0.8,
+            0.8
+          ]
+        ]
+      ],
+      "A_m1": [
+        [
+          0.9,
+          0.1,
+          0.1,
+          0.1
+        ],
+        [
+          0.1,
+          0.9,
+          0.9,
+          0.9
+        ]
+      ],
+      "B_f0": [
+        [
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ]
+        ],
+        [
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.1,
+            0.9,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ],
+          [
+            0.9,
+            0.0,
+            0.0,
+            0.1
+          ]
+        ],
+        [
+          [
+            0.9,
+            0.0,
+            0.0,
+            0.1
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.1,
+            0.9,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ]
+        ]
+      ],
+      "B_f1": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "C_m0": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "C_m1": [
+        0.5,
+        0.5
+      ],
+      "D_f0": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "D_f1": [
+        0.6,
+        0.4
+      ]
+    },
+    "matrix_provenance": {
+      "A_m0": {
+        "derived": false,
+        "shape": [
+          3,
+          4,
+          2
+        ],
+        "source": "InitialParameterization"
+      },
+      "A_m1": {
+        "derived": false,
+        "shape": [
+          2,
+          4
+        ],
+        "source": "InitialParameterization"
+      },
+      "B_f0": {
+        "derived": false,
+        "shape": [
+          3,
+          4,
+          4
+        ],
+        "source": "InitialParameterization"
+      },
+      "B_f1": {
+        "derived": false,
+        "shape": [
+          2,
+          2
+        ],
+        "source": "InitialParameterization"
+      },
+      "C_m0": {
+        "derived": false,
+        "shape": [
+          3
+        ],
+        "source": "InitialParameterization"
+      },
+      "C_m1": {
+        "derived": false,
+        "shape": [
+          2
+        ],
+        "source": "InitialParameterization"
+      },
+      "D_f0": {
+        "derived": false,
+        "shape": [
+          4
+        ],
+        "source": "InitialParameterization"
+      },
+      "D_f1": {
+        "derived": false,
+        "shape": [
+          2
+        ],
+        "source": "InitialParameterization"
+      }
+    },
+    "model_annotation": "A mean-field factorized POMDP agent. The joint posterior over two\nindependent state factors `s_1` (location) and `s_2` (goal identity) is\napproximated as the product of marginals Q(s_1, s_2) = Q(s_1) * Q(s_2).\nThis is the canonical simplification used in variational inference when\nexact joint posteriors are computationally intractable.\n- Two state factors: location (4 states), goal (2 states)\n- Two observation modalities: visual (3 obs), proprioceptive (2 obs)\n- Separate transition matrices B_1 (location × action) and B_2 (goal is static)\n- Explicit factorization declared in ## Equations\n- Tests multi-factor / multi-modality handling in the parser",
+    "model_kind": "discrete",
+    "model_name": "Factorized Posterior Agent",
+    "model_parameters": {
+      "b_tensor_order_f0": "action_previous_state_next_state",
+      "num_actions": 3,
+      "num_factors": 2,
+      "num_hidden_states": 8,
+      "num_hidden_states_factor0": 4,
+      "num_hidden_states_factor1": 2,
+      "num_modalities": 2,
+      "num_obs": 6,
+      "num_obs_modality0": 3,
+      "num_obs_modality1": 2,
+      "num_timesteps": 15
+    },
+    "num_actions": 3,
+    "num_control_factors": 1,
+    "num_observation_modalities": 2,
+    "num_observations": 6,
+    "num_state_factors": 2,
+    "num_states": 8,
+    "num_timesteps": 15,
+    "observation_modalities": [
+      {
+        "comment": "Modality 0: visual observation (3 visual cues)",
+        "dimensions": [
+          3,
+          1
+        ],
+        "index": 0,
+        "name": "o_m0",
+        "role": "factor",
+        "size": 3,
+        "type": "float"
+      },
+      {
+        "comment": "Modality 1: proprioceptive observation (2 body states)",
+        "dimensions": [
+          2,
+          1
+        ],
+        "index": 1,
+        "name": "o_m1",
+        "role": "factor",
+        "size": 2,
+        "type": "float"
+      }
+    ],
+    "observation_variables": [
+      {
+        "comment": "Modality 0: visual observation (3 visual cues)",
+        "dimensions": [
+          3,
+          1
+        ],
+        "name": "o_m0",
+        "type": "float"
+      },
+      {
+        "comment": "Modality 1: proprioceptive observation (2 body states)",
+        "dimensions": [
+          2,
+          1
+        ],
+        "name": "o_m1",
+        "type": "float"
+      }
+    ],
+    "ontology_mapping": {
+      "A_m0": "LikelihoodMatrixModality0",
+      "A_m1": "LikelihoodMatrixModality1",
+      "C_m0": "PreferenceModality0",
+      "C_m1": "PreferenceModality1",
+      "D_f0": "PriorFactor0",
+      "D_f1": "PriorFactor1",
+      "o_m0": "ObservationModality0",
+      "o_m1": "ObservationModality1",
+      "s_f0": "HiddenStateFactor0",
+      "s_f1": "HiddenStateFactor1",
+      "u": "Action"
+    },
+    "passive_model": false,
+    "state_factors": [
+      {
+        "comment": "Factor 0: agent location (4 possible positions)",
+        "dimensions": [
+          4,
+          1
+        ],
+        "index": 0,
+        "name": "s_f0",
+        "role": "factor",
+        "size": 4,
+        "type": "float"
+      },
+      {
+        "comment": "Factor 1: goal identity (2 possible goals)",
+        "dimensions": [
+          2,
+          1
+        ],
+        "index": 1,
+        "name": "s_f1",
+        "role": "factor",
+        "size": 2,
+        "type": "float"
+      }
+    ],
+    "state_variables": [
+      {
+        "comment": "Factor 0: agent location (4 possible positions)",
+        "dimensions": [
+          4,
+          1
+        ],
+        "name": "s_f0",
+        "type": "float"
+      },
+      {
+        "comment": "Factor 1: goal identity (2 possible goals)",
+        "dimensions": [
+          2,
+          1
+        ],
+        "name": "s_f1",
+        "type": "float"
+      }
+    ],
+    "time": "Dynamic\nDiscreteTime=t\nModelTimeHorizon=15"
+  },
+  "extraction_errors": [],
+  "gnn": {
+    "commit": null,
+    "version": "6.0.0"
+  },
+  "model": {
+    "annotation": "A mean-field factorized POMDP agent. The joint posterior over two\nindependent state factors `s_1` (location) and `s_2` (goal identity) is\napproximated as the product of marginals Q(s_1, s_2) = Q(s_1) * Q(s_2).\nThis is the canonical simplification used in variational inference when\nexact joint posteriors are computationally intractable.\n\n- Two state factors: location (4 states), goal (2 states)\n- Two observation modalities: visual (3 obs), proprioceptive (2 obs)\n- Separate transition matrices B_1 (location × action) and B_2 (goal is static)\n- Explicit factorization declared in ## Equations\n- Tests multi-factor / multi-modality handling in the parser",
+    "connections": [
+      {
+        "sources": [
+          "D_f0"
+        ],
+        "targets": [
+          "s_f0"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "D_f1"
+        ],
+        "targets": [
+          "s_f1"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "s_f0",
+          "u"
+        ],
+        "targets": [
+          "B_f0"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "B_f0"
+        ],
+        "targets": [
+          "s_f0"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "s_f1"
+        ],
+        "targets": [
+          "B_f1"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "B_f1"
+        ],
+        "targets": [
+          "s_f1"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "s_f0",
+          "s_f1"
+        ],
+        "targets": [
+          "A_m0"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "A_m0"
+        ],
+        "targets": [
+          "o_m0"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "s_f0"
+        ],
+        "targets": [
+          "A_m1"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "A_m1"
+        ],
+        "targets": [
+          "o_m1"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "C_m0"
+        ],
+        "targets": [
+          "o_m0"
+        ],
+        "type": "undirected"
+      },
+      {
+        "sources": [
+          "C_m1"
+        ],
+        "targets": [
+          "o_m1"
+        ],
+        "type": "undirected"
+      }
+    ],
+    "gnn_section": "ActInfFactorized",
+    "name": "Factorized Posterior Agent",
+    "ontology": {
+      "A_m0": "LikelihoodMatrixModality0",
+      "A_m1": "LikelihoodMatrixModality1",
+      "C_m0": "PreferenceModality0",
+      "C_m1": "PreferenceModality1",
+      "D_f0": "PriorFactor0",
+      "D_f1": "PriorFactor1",
+      "o_m0": "ObservationModality0",
+      "o_m1": "ObservationModality1",
+      "s_f0": "HiddenStateFactor0",
+      "s_f1": "HiddenStateFactor1",
+      "u": "Action"
+    },
+    "parameters": [
+      {
+        "name": "A_m0",
+        "section": "InitialParameterization",
+        "value": [
+          [
+            [
+              0.7,
+              0.1
+            ],
+            [
+              0.1,
+              0.7
+            ],
+            [
+              0.1,
+              0.1
+            ],
+            [
+              0.1,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.1,
+              0.7
+            ],
+            [
+              0.7,
+              0.1
+            ],
+            [
+              0.1,
+              0.1
+            ],
+            [
+              0.1,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.2,
+              0.2
+            ],
+            [
+              0.2,
+              0.2
+            ],
+            [
+              0.8,
+              0.8
+            ],
+            [
+              0.8,
+              0.8
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "A_m1",
+        "section": "InitialParameterization",
+        "value": [
+          [
+            0.9,
+            0.1,
+            0.1,
+            0.1
+          ],
+          [
+            0.1,
+            0.9,
+            0.9,
+            0.9
+          ]
+        ]
+      },
+      {
+        "name": "D_f0",
+        "section": "InitialParameterization",
+        "value": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "name": "D_f1",
+        "section": "InitialParameterization",
+        "value": [
+          0.6,
+          0.4
+        ]
+      },
+      {
+        "name": "C_m0",
+        "section": "InitialParameterization",
+        "value": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "name": "C_m1",
+        "section": "InitialParameterization",
+        "value": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "name": "B_f0",
+        "section": "InitialParameterization",
+        "value": [
+          [
+            [
+              0.9,
+              0.1,
+              0.0,
+              0.0
+            ],
+            [
+              0.1,
+              0.9,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.9,
+              0.1
+            ],
+            [
+              0.0,
+              0.0,
+              0.1,
+              0.9
+            ]
+          ],
+          [
+            [
+              0.1,
+              0.9,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.1,
+              0.9,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.1,
+              0.9
+            ],
+            [
+              0.9,
+              0.0,
+              0.0,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.9,
+              0.0,
+              0.0,
+              0.1
+            ],
+            [
+              0.1,
+              0.9,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.1,
+              0.9,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.1,
+              0.9
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "B_f1",
+        "section": "InitialParameterization",
+        "value": [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      {
+        "name": "num_hidden_states",
+        "section": "ModelParameters",
+        "value": 8
+      },
+      {
+        "name": "num_obs",
+        "section": "ModelParameters",
+        "value": 6
+      },
+      {
+        "name": "num_hidden_states_factor0",
+        "section": "ModelParameters",
+        "value": 4
+      },
+      {
+        "name": "num_hidden_states_factor1",
+        "section": "ModelParameters",
+        "value": 2
+      },
+      {
+        "name": "num_obs_modality0",
+        "section": "ModelParameters",
+        "value": 3
+      },
+      {
+        "name": "num_obs_modality1",
+        "section": "ModelParameters",
+        "value": 2
+      },
+      {
+        "name": "num_actions",
+        "section": "ModelParameters",
+        "value": 3
+      },
+      {
+        "name": "b_tensor_order_f0",
+        "section": "ModelParameters",
+        "value": "action_previous_state_next_state"
+      },
+      {
+        "name": "num_factors",
+        "section": "ModelParameters",
+        "value": 2
+      },
+      {
+        "name": "num_modalities",
+        "section": "ModelParameters",
+        "value": 2
+      },
+      {
+        "name": "num_timesteps",
+        "section": "ModelParameters",
+        "value": 15
+      }
+    ],
+    "section_order": [
+      "GNNSection",
+      "GNNVersionAndFlags",
+      "ModelName",
+      "ModelAnnotation",
+      "StateSpaceBlock",
+      "Connections",
+      "InitialParameterization",
+      "Equations",
+      "Time",
+      "ActInfOntologyAnnotation",
+      "ModelParameters",
+      "Footer",
+      "Signature"
+    ],
+    "sections": {
+      "Equations": "# Mean-field factorization assumption:\n# Q(s_f0, s_f1) = Q(s_f0) * Q(s_f1)\n#\n# Per-factor updates (coordinate ascent VI):\n# Q(s_f0) = softmax(ln(D_f0) + Σ_m ln(Σ_{s_f1} A_m[s_f0, s_f1] * Q(s_f1)^T * o_m))\n# Q(s_f1) = softmax(ln(D_f1) + Σ_m ln(Σ_{s_f0} A_m[s_f0, s_f1] * Q(s_f0)^T * o_m))\n#\n# Factorized policy posterior:\n# Q(π) = softmax(-G(π))\n# G(π) = Σ_m [E_Q[ln Q(o_m|π) - ln C_m] - H[Q(s_f0|π)] - H[Q(s_f1|π)]]",
+      "Footer": "Factorized Posterior Agent v1.0 — explicit mean-field Q(s) = Q(s_0) Q(s_1)\nfactorization. Two state factors × two observation modalities.",
+      "Signature": "Cryptographic signature goes here",
+      "Time": "Dynamic\nDiscreteTime=t\nModelTimeHorizon=15"
+    },
+    "variables": [
+      {
+        "data_type": "float",
+        "declaration": "4,1,type=float",
+        "description": "Factor 0: agent location (4 possible positions)",
+        "dimensions": [
+          4,
+          1
+        ],
+        "name": "s_f0",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "2,1,type=float",
+        "description": "Factor 1: goal identity (2 possible goals)",
+        "dimensions": [
+          2,
+          1
+        ],
+        "name": "s_f1",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "integer",
+        "declaration": "3,1,type=int",
+        "description": "Modality 0: visual observation (3 visual cues)",
+        "dimensions": [
+          3,
+          1
+        ],
+        "name": "o_m0",
+        "var_type": "observation"
+      },
+      {
+        "data_type": "integer",
+        "declaration": "2,1,type=int",
+        "description": "Modality 1: proprioceptive observation (2 body states)",
+        "dimensions": [
+          2,
+          1
+        ],
+        "name": "o_m1",
+        "var_type": "observation"
+      },
+      {
+        "data_type": "integer",
+        "declaration": "3,1,type=int",
+        "description": "3 possible actions: stay, forward, backward",
+        "dimensions": [
+          3,
+          1
+        ],
+        "name": "u",
+        "var_type": "action"
+      },
+      {
+        "data_type": "float",
+        "declaration": "3,4,2,type=float",
+        "description": "Visual likelihood: depends on both factors",
+        "dimensions": [
+          3,
+          4,
+          2
+        ],
+        "name": "A_m0",
+        "var_type": "action"
+      },
+      {
+        "data_type": "float",
+        "declaration": "2,4,type=float",
+        "description": "Proprioceptive likelihood: depends only on location",
+        "dimensions": [
+          2,
+          4
+        ],
+        "name": "A_m1",
+        "var_type": "action"
+      },
+      {
+        "data_type": "float",
+        "declaration": "4,4,3,type=float",
+        "description": "Location transitions (depends on action)",
+        "dimensions": [
+          4,
+          4,
+          3
+        ],
+        "name": "B_f0",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "2,2,type=float",
+        "description": "Goal transitions (typically identity — goal is static)",
+        "dimensions": [
+          2,
+          2
+        ],
+        "name": "B_f1",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "4,type=float",
+        "description": "Prior over locations (uniform)",
+        "dimensions": [
+          4
+        ],
+        "name": "D_f0",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "2,type=float",
+        "description": "Prior over goals",
+        "dimensions": [
+          2
+        ],
+        "name": "D_f1",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "3,type=float",
+        "description": "Visual preferences",
+        "dimensions": [
+          3
+        ],
+        "name": "C_m0",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "2,type=float",
+        "description": "Proprioceptive preferences",
+        "dimensions": [
+          2
+        ],
+        "name": "C_m1",
+        "var_type": "hidden_state"
+      }
+    ],
+    "version_flags": "GNN v1"
+  },
+  "model_kinds": [
+    "factored"
+  ],
+  "model_kinds_error": null,
+  "ontology_resolution": {
+    "labels": {
+      "Action": {
+        "identifier": "term-action",
+        "ontology_term": "Action",
+        "status": "resolved"
+      },
+      "HiddenStateFactor0": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "HiddenStateFactor1": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "LikelihoodMatrixModality0": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "LikelihoodMatrixModality1": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "ObservationModality0": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "ObservationModality1": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "PreferenceModality0": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "not_declared"
+      },
+      "PreferenceModality1": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "not_declared"
+      },
+      "PriorFactor0": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "not_declared"
+      },
+      "PriorFactor1": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "not_declared"
+      }
+    },
+    "pin_commit": "ad808b12d51ec990227d52c528f62db36dfd54bc",
+    "problem": null,
+    "release": "v5",
+    "sha256": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0",
+    "verified": true
+  },
+  "parse": {
+    "errors": [],
+    "success": true,
+    "warnings": []
+  },
+  "schema": "gnn-model-record/v1",
+  "source": {
+    "bytes": 4693,
+    "name": "factorized_posterior.md",
+    "sha256": "sha256:a8fbf5926bb4b180551f2fb53665e3c679901bc9ea470fa311e7345d41c446ff"
+  },
+  "typecheck": {
+    "errors": [],
+    "valid": true,
+    "warnings": []
+  }
+}

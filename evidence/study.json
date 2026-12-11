@@ -1,0 +1,61 @@
+{
+  "schema": "gnn-model-study/v1",
+  "revision": "ea5132424026d2d3659acff06abbc2eba990fb67",
+  "cases": [
+    {
+      "id": "simple_mdp",
+      "source_sha256": "sha256:e0d5c9850aca787b8fd8345e0b6f095e625ec2e49fa189afe806e93c5b66dc26",
+      "result": {
+        "states": [
+          4
+        ],
+        "observations": [
+          4
+        ],
+        "observation": 2,
+        "posterior": [
+          "0",
+          "0",
+          "1",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "two_state_bistable",
+      "source_sha256": "sha256:a184fed13b7a446e8193549c206ade9f485cd99034097c3e67277a03fc3cab3d",
+      "result": {
+        "states": [
+          2
+        ],
+        "observations": [
+          2
+        ],
+        "observation": 0,
+        "posterior": [
+          "4/5",
+          "1/5"
+        ]
+      }
+    },
+    {
+      "id": "factorized_posterior",
+      "source_sha256": "sha256:a8fbf5926bb4b180551f2fb53665e3c679901bc9ea470fa311e7345d41c446ff",
+      "result": {
+        "states": [
+          4,
+          2
+        ],
+        "observations": [
+          3,
+          2
+        ]
+      }
+    }
+  ],
+  "refusals": {
+    "factorized-as-flat": "The single-factor observation update requires one state factor and one modality",
+    "out-of-range": "Observation index is outside the likelihood",
+    "zero-probability": "Observation has zero prior predictive probability"
+  }
+}
