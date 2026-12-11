@@ -42,6 +42,14 @@ def upstream(catalog, core, python):
                                     check=True, capture_output=True)
             fresh = json_object(result.stdout)
             bundled = json_object(catalog.asset(key, "record"))
+            # In v6 the extractor reports "unknown" from a bare source checkout
+            # and the distribution version from a wheel. Preserve both raw records.
+            for payload in (fresh, bundled):
+                extractor_version = payload["extraction"].pop("gnn_version")
+                if extractor_version not in ("unknown", payload["gnn"]["version"]):
+                    raise ValueError(f"{key}: inconsistent extractor version")
+            if fresh["gnn"]["version"] != bundled["gnn"]["version"]:
+                raise ValueError(f"{key}: reader package versions differ")
             # Editable and VCS distributions can report different installation metadata.
             for field in ("schema", "source", "model", "extraction", "extraction_errors",
                           "model_kinds", "compliant", "compliance", "typecheck", "parse"):
