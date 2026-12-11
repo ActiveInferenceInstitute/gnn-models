@@ -21,7 +21,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(result, {"states": [4, 2], "observations": [3, 2]})
 
     def test_duplicate_keys_and_nonfinite(self):
-        for raw in ('{"a": 1, "a": 2}', '{"nested": [NaN]}'):
+        for raw in ('{"a": 1, "a": 2}', '{"nested": [NaN]}', '{"likelihood": [1e900]}'):
             with self.assertRaises(CatalogError):
                 json_object(raw)
 

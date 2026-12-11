@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from fractions import Fraction
 from importlib.resources import files
 from pathlib import Path
@@ -28,7 +29,13 @@ def json_object(raw):
     def invalid(value):
         raise CatalogError(f"Non-finite JSON number {value}")
 
-    return json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid)
+    def finite_float(text):
+        value = float(text)
+        if not math.isfinite(value):
+            invalid(text)
+        return value
+
+    return json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid, parse_float=finite_float)
 
 
 def posterior(record, observation):
