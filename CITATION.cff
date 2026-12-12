@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the software version and the source and record digests for the case used in your analysis."
+title: "gnn-models"
+version: "2026.12.12"
+type: software
+authors:
+  - name: "Active Inference Institute"
+license: Apache-2.0
+repository-code: "https://github.com/ActiveInferenceInstitute/gnn-models"
+abstract: "An attributed Generalized Notation Notation model catalog and exact rational references for observation and controlled filtering."
