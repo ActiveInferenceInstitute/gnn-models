@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gnn-models"
-version = "0.1.0"
+version = "2026.12.12"
 description = "Source-bound reference models for Generalized Notation Notation"
 requires-python = ">=3.14"
 readme = "README.md"
@@ -14,6 +14,10 @@ dependencies = []
 
 [project.scripts]
 gnn-models = "gnn_models.cli:main"
+
+[project.urls]
+Repository = "https://github.com/ActiveInferenceInstitute/gnn-models"
+Documentation = "https://github.com/ActiveInferenceInstitute/gnn-models/tree/main/docs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gnn_models"]
