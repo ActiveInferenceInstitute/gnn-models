@@ -63,7 +63,8 @@ def posterior(record, observation):
 class Catalog:
     def __init__(self, data=None):
         self.data = files("gnn_models").joinpath("data") if data is None else Path(data)
-        self.manifest = json_object(self.data.joinpath("catalog.json").read_bytes())
+        self.manifest_bytes = self.data.joinpath("catalog.json").read_bytes()
+        self.manifest = json_object(self.manifest_bytes)
         if self.manifest["schema"] != "gnn-model-catalog/v1":
             raise CatalogError("Unsupported catalog schema")
         rows = self.manifest["models"]
@@ -91,8 +92,12 @@ class Catalog:
         entry = self.lookup(model_id)
         source = self.asset(model_id, "source")
         record = json_object(self.asset(model_id, "record"))
-        if record["schema"] != "gnn-model-record/v1" or record["compliant"] is not True:
-            raise CatalogError("A compliant core model record is required")
+        if (
+            record["schema"] != "gnn-model-record/v1"
+            or record["compliant"] is not True
+            or record.get("extraction_errors") != []
+        ):
+            raise CatalogError("A compliant core model record with clean extraction is required")
         if record["source"]["sha256"] != sha256(source) or record["source"]["bytes"] != len(source):
             raise CatalogError("Core record refers to different source bytes")
         extraction = record["extraction"]

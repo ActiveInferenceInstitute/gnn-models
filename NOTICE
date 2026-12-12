@@ -2,3 +2,11 @@ The three unchanged example models in src/gnn_models/data/models are from
 Generalized Notation Notation, Copyright 2023–2026 Daniel Ari Friedman.
 The upstream NOTICE assigns its example models to the Apache License 2.0.
 The source revision, individual paths, and byte digests are in the catalog.
+
+The controlled observation fixture and its rational reference were prepared by
+the Active Inference Institute and are distributed under Apache License 2.0.
+Its generated record identifies the public GNN reader revision.
+
+The materials above are available for commercial use under Apache License 2.0,
+subject to the license and notice requirements. The upstream GNN specification,
+documentation and published figures have separate terms identified upstream.

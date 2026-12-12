@@ -4,6 +4,7 @@ import json
 import sys
 
 from .catalog import Catalog
+from .controlled import ControlledReference
 
 
 def main(argv=None):
@@ -13,11 +14,22 @@ def main(argv=None):
     for name in ("show", "source", "record"):
         sub.add_parser(name).add_argument("id")
     sub.add_parser("verify").add_argument("id", nargs="?")
+    controlled = sub.add_parser("controlled", help="export or verify the controlled reference case")
+    controlled.add_argument("asset", choices=["source", "record", "reference", "verify"])
     args = parser.parse_args(argv)
     try:
+        if args.command == "controlled":
+            reference = ControlledReference()
+            reference.verify()
+            if args.asset == "verify":
+                print("Controlled reference matches the source, record and rational posteriors.")
+            else:
+                sys.stdout.buffer.write(reference.asset(args.asset))
+            return 0
         catalog = Catalog()
         if args.command == "list":
-            result = catalog.manifest
+            sys.stdout.buffer.write(catalog.manifest_bytes)
+            return 0
         elif args.command == "show":
             result = catalog.lookup(args.id)
         elif args.command == "verify":

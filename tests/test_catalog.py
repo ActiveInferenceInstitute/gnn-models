@@ -1,12 +1,17 @@
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import unittest
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from gnn_models.catalog import Catalog, CatalogError, json_object, posterior, sha256
+from gnn_models.cli import main
+from gnn_models.controlled import ControlledReference
 
 
 class CatalogTests(unittest.TestCase):
@@ -57,5 +62,42 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(out, self.catalog.asset("simple_mdp", kind))
         verify = subprocess.check_output([sys.executable, "-m", "gnn_models", "verify"])
         self.assertEqual(len(json.loads(verify)), 3)
-        bad = subprocess.run([sys.executable, "-m", "gnn_models", "record", "oops"], capture_output=True)
+        bad = subprocess.run([sys.executable, "-m", "gnn_models", "record", "oops"], capture_output=True, check=False)
         self.assertEqual((bad.returncode, bad.stdout), (1, b""))
+
+    def test_catalog_export_preserves_exact_raw_bytes(self):
+        raw = self.catalog.data.joinpath("catalog.json").read_bytes()
+        noncanonical = b" \n" + raw + b" \n"
+        with TemporaryDirectory() as tmp:
+            Path(tmp, "catalog.json").write_bytes(noncanonical)
+            catalog = Catalog(tmp)
+            output = BytesIO()
+            with (
+                patch("sys.argv", ["gnn-models", "list"]),
+                patch("gnn_models.cli.Catalog", return_value=catalog),
+                patch("sys.stdout", SimpleNamespace(buffer=output)),
+            ):
+                self.assertEqual(main(), 0)
+                self.assertEqual(output.getvalue(), noncanonical)
+
+    def test_requires_clean_extraction_independently_of_compliance(self):
+        with TemporaryDirectory() as tmp:
+            data = shutil.copytree(self.catalog.data, Path(tmp) / "data")
+            record = data / "records/two_state_bistable.json"
+            original = json_object(record.read_bytes())
+            self.assertTrue(original["compliant"])
+            original["extraction_errors"] = ["fixture extraction error"]
+            record.write_text(json.dumps(original))
+            candidate = Catalog(data)
+            candidate.entries["two_state_bistable"]["record_sha256"] = sha256(record.read_bytes())
+            with self.assertRaisesRegex(CatalogError, "clean extraction"):
+                candidate.verify("two_state_bistable")
+
+    def test_controlled_reference_two_actions_and_byte_exact_exports(self):
+        controlled = ControlledReference()
+        first, second = controlled.verify()["cases"]
+        self.assertEqual(first["posteriors"], [["2/3", "1/3"], ["11/39", "28/39"]])
+        self.assertEqual(second["posteriors"], [["2/3", "1/3"], ["11/144", "133/144"]])
+        for asset in ("source", "record", "reference"):
+            out = subprocess.check_output([sys.executable, "-m", "gnn_models", "controlled", asset])
+            self.assertEqual(out, controlled.asset(asset))
