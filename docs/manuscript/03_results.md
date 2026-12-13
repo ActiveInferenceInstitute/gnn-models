@@ -33,3 +33,13 @@ paired comparisons agreed exactly with latent-path enumeration.
 Each row conditions on the same pair of readings under both actions.
 The readings themselves can have different probabilities under the two
 actions. The comparison alone supplies no preference or optimal policy.
+
+## Equal crossing, different sensitivity
+
+At the crossing the derivatives of the three contrasts are $36/25$,
+$900/289$ and $4725/2738$ in reading order. For a one percentage point
+increase in the prior probability of state zero, the tangent lines
+therefore predict increases of about 1.44, 3.11 and 1.73 percentage
+points in the respective contrasts. These are local linear
+approximations. The steepest curve near the tie corresponds to
+reading one, even though all three curves change sign together.

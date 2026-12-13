@@ -14,3 +14,21 @@ evidence:
   - src/gnn_models/data/controlled/controlled_observation.record.json
   - src/gnn_models/data/controlled/reference.json
   - tests/test_sensitivity.py
+  - scripts/plates.py
+  - tests/test_plates.py
+author: Active Inference Institute
+front_matter:
+  - image: figures/cover.svg
+    alt: One gold sector in fifteen marks the prior where two actions tie for all three second readings.
+  - image: figures/census.svg
+    heading: Selecting the reference corpus
+    alt: Three highlighted files among forty candidates probe fully observable, noisy and factorized models.
+  - image: figures/updates.svg
+    heading: What one observation changes
+    alt: Observation two concentrates mass on state two. A noisy observation leaves one fifth on state one.
+  - image: figures/prediction.svg
+    heading: Following the two transitions
+    alt: After reading zero, the actions predict different probabilities. Reading two increases both state one probabilities.
+  - image: figures/sensitivity.svg
+    heading: Locating the common crossing
+    alt: For every second reading the posterior difference changes sign at a prior of one fifteenth.

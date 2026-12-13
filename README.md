@@ -27,7 +27,7 @@ uv run gnn-models verify two_state_bistable
 uv run gnn-models record two_state_bistable > model.record.json
 ```
 
-[Documentation](docs/README.md) · [Methods manuscript](docs/manuscript/README.md) · [Citation](CITATION.cff) · [Attribution](NOTICE)
+[Documentation](docs/README.md) · [Graphical abstracts](docs/graphical-abstracts.md) · [Methods manuscript](docs/manuscript/README.md) · [Citation](CITATION.cff) · [Attribution](NOTICE)
 
 The package also includes an independent two-observation reference. The first
 posterior is identical for both actions. The next posterior depends on the
