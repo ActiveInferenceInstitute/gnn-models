@@ -19,7 +19,7 @@ evidence:
 author: Active Inference Institute
 front_matter:
   - image: figures/cover.svg
-    alt: One gold sector in fifteen marks the prior where two actions tie for all three second readings.
+    alt: One white sector in fifteen marks the prior where two actions tie for all three second readings.
   - image: figures/census.svg
     heading: Selecting the reference corpus
     alt: Three highlighted files among forty candidates probe fully observable, noisy and factorized models.

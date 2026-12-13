@@ -1,42 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 960" width="900" height="960" role="img">
   <title>Two numerical updates and a structural check</title>
   <desc>Each horizontal strip totals one. The bottom row preserves two distinct axes.</desc>
-  <rect width="900" height="960" fill="#f7f5eb" />
-  <text x="44" y="58" font-family="sans-serif" font-size="20" fill="#006a62" text-anchor="start" font-weight="bold">CONDITIONING   /   ONE READING</text>
-  <text x="856" y="58" font-family="sans-serif" font-size="20" fill="#385656" text-anchor="end" font-weight="normal">State indices start at zero</text>
-  <line x1="44" y1="82" x2="856" y2="82" stroke="#c6d1c7" stroke-width="2" />
-  <text x="44" y="153" font-family="serif" font-size="44" fill="#103136" text-anchor="start" font-weight="normal">Simple MDP</text>
-  <text x="856" y="153" font-family="sans-serif" font-size="23" fill="#385656" text-anchor="end" font-weight="normal">Observation 2</text>
-  <text x="44" y="229" font-family="sans-serif" font-size="24" fill="#103136" text-anchor="start" font-weight="normal">Prior</text>
-  <rect x="200" y="188" width="162.5" height="65" fill="#006a62" data-model="simple_mdp" data-row="Prior" data-state="0" data-mass="1/4" />
-  <text x="281.25" y="229" font-family="sans-serif" font-size="21" fill="#f7f5eb" text-anchor="middle" font-weight="bold">s0 · 1/4</text>
-  <rect x="362.5" y="188" width="162.5" height="65" fill="#a13620" data-model="simple_mdp" data-row="Prior" data-state="1" data-mass="1/4" />
-  <text x="443.75" y="229" font-family="sans-serif" font-size="21" fill="#f7f5eb" text-anchor="middle" font-weight="bold">s1 · 1/4</text>
-  <rect x="525.0" y="188" width="162.5" height="65" fill="#31528a" data-model="simple_mdp" data-row="Prior" data-state="2" data-mass="1/4" />
-  <text x="606.25" y="229" font-family="sans-serif" font-size="21" fill="#f7f5eb" text-anchor="middle" font-weight="bold">s2 · 1/4</text>
-  <rect x="687.5" y="188" width="162.5" height="65" fill="#103136" data-model="simple_mdp" data-row="Prior" data-state="3" data-mass="1/4" />
-  <text x="768.75" y="229" font-family="sans-serif" font-size="21" fill="#f7f5eb" text-anchor="middle" font-weight="bold">s3 · 1/4</text>
-  <text x="44" y="318" font-family="sans-serif" font-size="24" fill="#103136" text-anchor="start" font-weight="normal">Posterior</text>
-  <rect x="200.0" y="277" width="650.0" height="65" fill="#31528a" data-model="simple_mdp" data-row="Posterior" data-state="2" data-mass="1" />
-  <text x="525.0" y="318" font-family="sans-serif" font-size="21" fill="#f7f5eb" text-anchor="middle" font-weight="bold">s2 · 1</text>
-  <line x1="44" y1="392" x2="856" y2="392" stroke="#c6d1c7" stroke-width="2" />
-  <text x="44" y="460" font-family="serif" font-size="44" fill="#103136" text-anchor="start" font-weight="normal">Bistable</text>
-  <text x="856" y="460" font-family="sans-serif" font-size="23" fill="#385656" text-anchor="end" font-weight="normal">Observation 0</text>
-  <text x="44" y="536" font-family="sans-serif" font-size="24" fill="#103136" text-anchor="start" font-weight="normal">Prior</text>
-  <rect x="200" y="495" width="325.0" height="65" fill="#006a62" data-model="two_state_bistable" data-row="Prior" data-state="0" data-mass="1/2" />
-  <text x="362.5" y="536" font-family="sans-serif" font-size="21" fill="#f7f5eb" text-anchor="middle" font-weight="bold">s0 · 1/2</text>
-  <rect x="525.0" y="495" width="325.0" height="65" fill="#a13620" data-model="two_state_bistable" data-row="Prior" data-state="1" data-mass="1/2" />
-  <text x="687.5" y="536" font-family="sans-serif" font-size="21" fill="#f7f5eb" text-anchor="middle" font-weight="bold">s1 · 1/2</text>
-  <text x="44" y="625" font-family="sans-serif" font-size="24" fill="#103136" text-anchor="start" font-weight="normal">Posterior</text>
-  <rect x="200" y="584" width="520.0" height="65" fill="#006a62" data-model="two_state_bistable" data-row="Posterior" data-state="0" data-mass="4/5" />
-  <text x="460.0" y="625" font-family="sans-serif" font-size="21" fill="#f7f5eb" text-anchor="middle" font-weight="bold">s0 · 4/5</text>
-  <rect x="720.0" y="584" width="130.0" height="65" fill="#a13620" data-model="two_state_bistable" data-row="Posterior" data-state="1" data-mass="1/5" />
-  <text x="785.0" y="625" font-family="sans-serif" font-size="21" fill="#f7f5eb" text-anchor="middle" font-weight="bold">s1 · 1/5</text>
-  <line x1="44" y1="699" x2="856" y2="699" stroke="#c6d1c7" stroke-width="2" />
-  <text x="44" y="766" font-family="serif" font-size="42" fill="#103136" text-anchor="start" font-weight="normal">Factorized model</text>
-  <text x="44" y="828" font-family="sans-serif" font-size="24" fill="#385656" text-anchor="start" font-weight="normal">State factors</text>
-  <text x="221" y="828" font-family="sans-serif" font-size="34" fill="#006a62" text-anchor="start" font-weight="bold">4 × 2</text>
-  <text x="452" y="828" font-family="sans-serif" font-size="24" fill="#385656" text-anchor="start" font-weight="normal">Observation sizes</text>
-  <text x="726" y="828" font-family="sans-serif" font-size="34" fill="#a13620" text-anchor="start" font-weight="bold">3 × 2</text>
-  <text x="44" y="905" font-family="sans-serif" font-size="22" fill="#103136" text-anchor="start" font-weight="normal">Strip labels give state index and mass. Zero mass has no width.</text>
+  <rect width="900" height="960" fill="#fcfcfc" />
+  <text x="44" y="58" font-family="sans-serif" font-size="20" fill="#262626" text-anchor="start" font-weight="bold">CONDITIONING   /   ONE READING</text>
+  <text x="856" y="58" font-family="sans-serif" font-size="20" fill="#4c4c4c" text-anchor="end" font-weight="normal">State indices start at zero</text>
+  <line x1="44" y1="82" x2="856" y2="82" stroke="#b2b2b2" stroke-width="2" />
+  <text x="44" y="153" font-family="serif" font-size="44" fill="#121212" text-anchor="start" font-weight="normal">Simple MDP</text>
+  <text x="856" y="153" font-family="sans-serif" font-size="23" fill="#4c4c4c" text-anchor="end" font-weight="normal">Observation 2</text>
+  <text x="44" y="229" font-family="sans-serif" font-size="24" fill="#121212" text-anchor="start" font-weight="normal">Prior</text>
+  <rect x="200" y="188" width="162.5" height="65" fill="#262626" data-model="simple_mdp" data-row="Prior" data-state="0" data-mass="1/4" />
+  <text x="281.25" y="229" font-family="sans-serif" font-size="21" fill="#fcfcfc" text-anchor="middle" font-weight="bold">s0 · 1/4</text>
+  <rect x="362.5" y="188" width="162.5" height="65" fill="#646464" data-model="simple_mdp" data-row="Prior" data-state="1" data-mass="1/4" />
+  <text x="443.75" y="229" font-family="sans-serif" font-size="21" fill="#fcfcfc" text-anchor="middle" font-weight="bold">s1 · 1/4</text>
+  <rect x="525.0" y="188" width="162.5" height="65" fill="#434343" data-model="simple_mdp" data-row="Prior" data-state="2" data-mass="1/4" />
+  <text x="606.25" y="229" font-family="sans-serif" font-size="21" fill="#fcfcfc" text-anchor="middle" font-weight="bold">s2 · 1/4</text>
+  <rect x="687.5" y="188" width="162.5" height="65" fill="#121212" data-model="simple_mdp" data-row="Prior" data-state="3" data-mass="1/4" />
+  <text x="768.75" y="229" font-family="sans-serif" font-size="21" fill="#fcfcfc" text-anchor="middle" font-weight="bold">s3 · 1/4</text>
+  <text x="44" y="318" font-family="sans-serif" font-size="24" fill="#121212" text-anchor="start" font-weight="normal">Posterior</text>
+  <rect x="200.0" y="277" width="650.0" height="65" fill="#434343" data-model="simple_mdp" data-row="Posterior" data-state="2" data-mass="1" />
+  <text x="525.0" y="318" font-family="sans-serif" font-size="21" fill="#fcfcfc" text-anchor="middle" font-weight="bold">s2 · 1</text>
+  <line x1="44" y1="392" x2="856" y2="392" stroke="#b2b2b2" stroke-width="2" />
+  <text x="44" y="460" font-family="serif" font-size="44" fill="#121212" text-anchor="start" font-weight="normal">Bistable</text>
+  <text x="856" y="460" font-family="sans-serif" font-size="23" fill="#4c4c4c" text-anchor="end" font-weight="normal">Observation 0</text>
+  <text x="44" y="536" font-family="sans-serif" font-size="24" fill="#121212" text-anchor="start" font-weight="normal">Prior</text>
+  <rect x="200" y="495" width="325.0" height="65" fill="#262626" data-model="two_state_bistable" data-row="Prior" data-state="0" data-mass="1/2" />
+  <text x="362.5" y="536" font-family="sans-serif" font-size="21" fill="#fcfcfc" text-anchor="middle" font-weight="bold">s0 · 1/2</text>
+  <rect x="525.0" y="495" width="325.0" height="65" fill="#646464" data-model="two_state_bistable" data-row="Prior" data-state="1" data-mass="1/2" />
+  <text x="687.5" y="536" font-family="sans-serif" font-size="21" fill="#fcfcfc" text-anchor="middle" font-weight="bold">s1 · 1/2</text>
+  <text x="44" y="625" font-family="sans-serif" font-size="24" fill="#121212" text-anchor="start" font-weight="normal">Posterior</text>
+  <rect x="200" y="584" width="520.0" height="65" fill="#262626" data-model="two_state_bistable" data-row="Posterior" data-state="0" data-mass="4/5" />
+  <text x="460.0" y="625" font-family="sans-serif" font-size="21" fill="#fcfcfc" text-anchor="middle" font-weight="bold">s0 · 4/5</text>
+  <rect x="720.0" y="584" width="130.0" height="65" fill="#646464" data-model="two_state_bistable" data-row="Posterior" data-state="1" data-mass="1/5" />
+  <text x="785.0" y="625" font-family="sans-serif" font-size="21" fill="#fcfcfc" text-anchor="middle" font-weight="bold">s1 · 1/5</text>
+  <line x1="44" y1="699" x2="856" y2="699" stroke="#b2b2b2" stroke-width="2" />
+  <text x="44" y="766" font-family="serif" font-size="42" fill="#121212" text-anchor="start" font-weight="normal">Factorized model</text>
+  <text x="44" y="828" font-family="sans-serif" font-size="24" fill="#4c4c4c" text-anchor="start" font-weight="normal">State factors</text>
+  <text x="221" y="828" font-family="sans-serif" font-size="34" fill="#262626" text-anchor="start" font-weight="bold">4 × 2</text>
+  <text x="452" y="828" font-family="sans-serif" font-size="24" fill="#4c4c4c" text-anchor="start" font-weight="normal">Observation sizes</text>
+  <text x="726" y="828" font-family="sans-serif" font-size="34" fill="#646464" text-anchor="start" font-weight="bold">3 × 2</text>
+  <text x="44" y="905" font-family="sans-serif" font-size="22" fill="#121212" text-anchor="start" font-weight="normal">Strip labels give state index and mass. Zero mass has no width.</text>
 </svg>

@@ -1,42 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 960" width="900" height="960" role="img">
   <title>The effect of conditioning on reading two</title>
   <desc>Both trials begin at one third. Labeled points show the two predictions and updates.</desc>
-  <rect width="900" height="960" fill="#f7f5eb" />
-  <text x="44" y="58" font-family="sans-serif" font-size="20" fill="#006a62" text-anchor="start" font-weight="bold">CONTROLLED FILTER   /   SEPARATE FIXTURE</text>
-  <text x="856" y="58" font-family="sans-serif" font-size="20" fill="#385656" text-anchor="end" font-weight="normal">Prior for state 0 = 1/4</text>
-  <line x1="44" y1="82" x2="856" y2="82" stroke="#c6d1c7" stroke-width="2" />
-  <text x="44" y="154" font-family="serif" font-size="47" fill="#103136" text-anchor="start" font-weight="normal">Probability of state 1</text>
-  <line x1="120" y1="694" x2="788" y2="694" stroke="#c6d1c7" stroke-width="2" />
-  <text x="100" y="701" font-family="sans-serif" font-size="20" fill="#385656" text-anchor="end" font-weight="normal">0</text>
-  <line x1="120" y1="576" x2="788" y2="576" stroke="#c6d1c7" stroke-width="2" />
-  <text x="100" y="583" font-family="sans-serif" font-size="20" fill="#385656" text-anchor="end" font-weight="normal">0.25</text>
-  <line x1="120" y1="458" x2="788" y2="458" stroke="#c6d1c7" stroke-width="2" />
-  <text x="100" y="465" font-family="sans-serif" font-size="20" fill="#385656" text-anchor="end" font-weight="normal">0.5</text>
-  <line x1="120" y1="340" x2="788" y2="340" stroke="#c6d1c7" stroke-width="2" />
-  <text x="100" y="347" font-family="sans-serif" font-size="20" fill="#385656" text-anchor="end" font-weight="normal">0.75</text>
-  <line x1="120" y1="222" x2="788" y2="222" stroke="#c6d1c7" stroke-width="2" />
-  <text x="100" y="229" font-family="sans-serif" font-size="20" fill="#385656" text-anchor="end" font-weight="normal">1</text>
-  <line x1="180" y1="536.6667" x2="440" y2="568.1333" stroke="#006a62" stroke-width="5" />
-  <line x1="440" y1="568.1333" x2="700" y2="355.1282" stroke="#006a62" stroke-width="5" />
-  <circle cx="180" cy="536.6667" r="11" fill="#103136" data-stage="0" data-trial="both" data-mass="1/3" />
-  <text x="180" y="511.6667" font-family="sans-serif" font-size="27" fill="#103136" text-anchor="middle" font-weight="bold">1/3</text>
-  <circle cx="440" cy="568.1333" r="11" fill="#006a62" data-stage="1" data-trial="0" data-mass="4/15" />
-  <text x="440" y="622.1333" font-family="sans-serif" font-size="27" fill="#006a62" text-anchor="middle" font-weight="bold">4/15</text>
-  <circle cx="700" cy="355.1282" r="11" fill="#006a62" data-stage="2" data-trial="0" data-mass="28/39" />
-  <text x="700" y="409.1282" font-family="sans-serif" font-size="27" fill="#006a62" text-anchor="middle" font-weight="bold">28/39</text>
-  <line x1="180" y1="536.6667" x2="440" y2="395.0667" stroke="#a13620" stroke-width="5" />
-  <line x1="440" y1="395.0667" x2="700" y2="258.0556" stroke="#a13620" stroke-width="5" />
-  <circle cx="440" cy="395.0667" r="11" fill="#a13620" data-stage="1" data-trial="1" data-mass="19/30" />
-  <text x="440" y="370.0667" font-family="sans-serif" font-size="27" fill="#a13620" text-anchor="middle" font-weight="bold">19/30</text>
-  <circle cx="700" cy="258.0556" r="11" fill="#a13620" data-stage="2" data-trial="1" data-mass="133/144" />
-  <text x="700" y="233.05560000000003" font-family="sans-serif" font-size="27" fill="#a13620" text-anchor="middle" font-weight="bold">133/144</text>
-  <text x="180" y="742" font-family="sans-serif" font-size="25" fill="#103136" text-anchor="middle" font-weight="normal">Reading 0</text>
-  <text x="440" y="742" font-family="sans-serif" font-size="25" fill="#103136" text-anchor="middle" font-weight="normal">Prediction</text>
-  <text x="700" y="742" font-family="sans-serif" font-size="25" fill="#103136" text-anchor="middle" font-weight="normal">Reading 2</text>
-  <line x1="211" y1="807" x2="270" y2="807" stroke="#006a62" stroke-width="5" />
-  <text x="288" y="816" font-family="sans-serif" font-size="25" fill="#006a62" text-anchor="start" font-weight="bold">Action 0</text>
-  <line x1="491" y1="807" x2="550" y2="807" stroke="#a13620" stroke-width="5" />
-  <text x="568" y="816" font-family="sans-serif" font-size="25" fill="#a13620" text-anchor="start" font-weight="bold">Action 1</text>
-  <line x1="44" y1="850" x2="856" y2="850" stroke="#c6d1c7" stroke-width="2" />
-  <text x="450" y="911" font-family="serif" font-size="32" fill="#103136" text-anchor="middle" font-weight="normal">The last reading raises both probabilities.</text>
+  <rect width="900" height="960" fill="#fcfcfc" />
+  <text x="44" y="58" font-family="sans-serif" font-size="20" fill="#262626" text-anchor="start" font-weight="bold">CONTROLLED FILTER   /   SEPARATE FIXTURE</text>
+  <text x="856" y="58" font-family="sans-serif" font-size="20" fill="#4c4c4c" text-anchor="end" font-weight="normal">Prior for state 0 = 1/4</text>
+  <line x1="44" y1="82" x2="856" y2="82" stroke="#b2b2b2" stroke-width="2" />
+  <text x="44" y="154" font-family="serif" font-size="47" fill="#121212" text-anchor="start" font-weight="normal">Probability of state 1</text>
+  <line x1="120" y1="694" x2="788" y2="694" stroke="#b2b2b2" stroke-width="2" />
+  <text x="100" y="701" font-family="sans-serif" font-size="20" fill="#4c4c4c" text-anchor="end" font-weight="normal">0</text>
+  <line x1="120" y1="576" x2="788" y2="576" stroke="#b2b2b2" stroke-width="2" />
+  <text x="100" y="583" font-family="sans-serif" font-size="20" fill="#4c4c4c" text-anchor="end" font-weight="normal">0.25</text>
+  <line x1="120" y1="458" x2="788" y2="458" stroke="#b2b2b2" stroke-width="2" />
+  <text x="100" y="465" font-family="sans-serif" font-size="20" fill="#4c4c4c" text-anchor="end" font-weight="normal">0.5</text>
+  <line x1="120" y1="340" x2="788" y2="340" stroke="#b2b2b2" stroke-width="2" />
+  <text x="100" y="347" font-family="sans-serif" font-size="20" fill="#4c4c4c" text-anchor="end" font-weight="normal">0.75</text>
+  <line x1="120" y1="222" x2="788" y2="222" stroke="#b2b2b2" stroke-width="2" />
+  <text x="100" y="229" font-family="sans-serif" font-size="20" fill="#4c4c4c" text-anchor="end" font-weight="normal">1</text>
+  <line x1="180" y1="536.6667" x2="440" y2="568.1333" stroke="#262626" stroke-width="5" />
+  <line x1="440" y1="568.1333" x2="700" y2="355.1282" stroke="#262626" stroke-width="5" />
+  <circle cx="180" cy="536.6667" r="11" fill="#121212" data-stage="0" data-trial="both" data-mass="1/3" />
+  <text x="180" y="511.6667" font-family="sans-serif" font-size="27" fill="#121212" text-anchor="middle" font-weight="bold">1/3</text>
+  <circle cx="440" cy="568.1333" r="11" fill="#262626" data-stage="1" data-trial="0" data-mass="4/15" />
+  <text x="440" y="622.1333" font-family="sans-serif" font-size="27" fill="#262626" text-anchor="middle" font-weight="bold">4/15</text>
+  <circle cx="700" cy="355.1282" r="11" fill="#262626" data-stage="2" data-trial="0" data-mass="28/39" />
+  <text x="700" y="409.1282" font-family="sans-serif" font-size="27" fill="#262626" text-anchor="middle" font-weight="bold">28/39</text>
+  <line x1="180" y1="536.6667" x2="440" y2="395.0667" stroke="#646464" stroke-width="5" />
+  <line x1="440" y1="395.0667" x2="700" y2="258.0556" stroke="#646464" stroke-width="5" />
+  <circle cx="440" cy="395.0667" r="11" fill="#646464" data-stage="1" data-trial="1" data-mass="19/30" />
+  <text x="440" y="370.0667" font-family="sans-serif" font-size="27" fill="#646464" text-anchor="middle" font-weight="bold">19/30</text>
+  <circle cx="700" cy="258.0556" r="11" fill="#646464" data-stage="2" data-trial="1" data-mass="133/144" />
+  <text x="700" y="233.05560000000003" font-family="sans-serif" font-size="27" fill="#646464" text-anchor="middle" font-weight="bold">133/144</text>
+  <text x="180" y="742" font-family="sans-serif" font-size="25" fill="#121212" text-anchor="middle" font-weight="normal">Reading 0</text>
+  <text x="440" y="742" font-family="sans-serif" font-size="25" fill="#121212" text-anchor="middle" font-weight="normal">Prediction</text>
+  <text x="700" y="742" font-family="sans-serif" font-size="25" fill="#121212" text-anchor="middle" font-weight="normal">Reading 2</text>
+  <line x1="211" y1="807" x2="270" y2="807" stroke="#262626" stroke-width="5" />
+  <text x="288" y="816" font-family="sans-serif" font-size="25" fill="#262626" text-anchor="start" font-weight="bold">Action 0</text>
+  <line x1="491" y1="807" x2="550" y2="807" stroke="#646464" stroke-width="5" />
+  <text x="568" y="816" font-family="sans-serif" font-size="25" fill="#646464" text-anchor="start" font-weight="bold">Action 1</text>
+  <line x1="44" y1="850" x2="856" y2="850" stroke="#b2b2b2" stroke-width="2" />
+  <text x="450" y="911" font-family="serif" font-size="32" fill="#121212" text-anchor="middle" font-weight="normal">The last reading raises both probabilities.</text>
 </svg>
