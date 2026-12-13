@@ -89,14 +89,14 @@ def chart(single_factor_results):
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 {height}" role="img">',
            '<title>Exact probability by model and latent-state index</title>',
            f'<rect width="720" height="{height}" fill="white"/>',
-           '<g font-family="DejaVu Sans,sans-serif" fill="#173248" font-size="16">',
+           '<g font-family="DejaVu Sans,sans-serif" fill="#171717" font-size="16">',
            '<text x="18" y="28">Posterior given one observation</text>']
     for i, (name, state, value) in enumerate(rows):
         y = 63 + 38 * i
         width = float(Fraction(value)) * 300
         svg.extend([f'<text x="18" y="{y}">{escape(name)} · state {state}</text>',
-                    f'<line x1="281" y1="{y-5}" x2="581" y2="{y-5}" stroke="#dae2e6"/>',
-                    f'<rect x="281" y="{y-13}" width="{width:g}" height="17" fill="#156873"/>',
+                    f'<line x1="281" y1="{y-5}" x2="581" y2="{y-5}" stroke="#dadada"/>',
+                    f'<rect x="281" y="{y-13}" width="{width:g}" height="17" fill="#414141"/>',
                     f'<text x="605" y="{y}">{escape(value)}</text>'])
     return "\n".join([*svg, '</g></svg>\n'])
 
