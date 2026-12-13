@@ -37,3 +37,27 @@ crossing, at $x=3/10$ or $p=1/15$. We compared the sequential calculation
 with enumeration of all latent paths at each prior $i/120$ for integer
 $i$ from zero through 120. This grid includes the exact tie and both
 endpoints. All calculations used rational arithmetic.
+
+## How rapidly does the contrast change?
+
+The common crossing suggests a second question. Does changing the prior
+by a small amount move each contrast equally? Define
+$Z_a=u q_a+v(1-q_a)$ and $\Delta(p)=f(q_1)-f(q_0)$ for a fixed second
+reading. Because $f'(q)=-uv/[u q+v(1-q)]^2$ and the two predictions
+move at rates $q'_0=3/(1+5p)^2$ and $q'_1=-q'_0$, the chain rule gives
+
+$$
+\Delta'(p)=\frac{3uv}{(1+5p)^2}
+\left(\frac{1}{Z_0^2}+\frac{1}{Z_1^2}\right)>0.
+$$
+
+This proves strict increase over the entire prior interval, including
+the gaps between the plotted points. At the crossing both predictions
+equal $11/20$, so the slope simplifies to
+$(27/8)uv/[(11u+9v)/20]^2$.
+
+We checked each slope a second way. For each action we summed the
+joint masses of both readings and each terminal state separately for
+each possible starting state. Mixing those masses with weights $p$
+and $1-p$ gives an affine numerator and denominator for the posterior.
+We differentiated their ratio directly, then subtracted the two rates.

@@ -15,13 +15,11 @@ commit ID. A clean run executes the unit tests and checks the study.
 PYTHON=python3 ./run.sh check
 ```
 
-For manuscript changes, also check the inputs. Point `GNN_PAPER_TOOL` at
-the public core rendering script and set `PAPER_PYTHON` to an interpreter
-with PyYAML. Use the [manuscript guide](docs/manuscript/README.md) for the
-Linux rendering prerequisites.
+For manuscript changes, also check the inputs. Use the pinned core and
+template revisions and export the three environment variables from the
+[manuscript guide](docs/manuscript/README.md#render-the-paper).
 
 ```sh
-export GNN_PAPER_TOOL=/path/to/Generalized_Notation_Notation/scripts/research_paper.py
 PYTHON=python3 ./run.sh paper-check
 PYTHON=python3 ./run.sh paper
 ```
@@ -41,6 +39,6 @@ hash manifest under `output/manuscript/`. Neither runs the catalog tests.
   pins a **different** revision for model bytes and records. Use the latter
   for independent extraction with `scripts/study.py --core`.
 - [scripts/study.py](scripts/study.py) compares the [evidence](evidence)
-  and posterior figure by default. Inspect a corpus change against its
+  and all manuscript figures by default. Inspect a corpus change against its
   pinned source before using `--write`. Review all generated differences
   and rerun the checks. Preserve attribution in [NOTICE](NOTICE).
