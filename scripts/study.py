@@ -2,11 +2,13 @@
 import argparse
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.sax.saxutils import escape
+
+from plates import plates
 
 from gnn_models.catalog import Catalog, CatalogError, json_object, posterior
 
@@ -120,6 +122,8 @@ def main():
         {"schema": "gnn-model-study/v1", "revision": census["revision"], "cases": results,
          "refusals": refusals}), ROOT/"evidence/variables.json": pretty(variables),
         ROOT/"docs/manuscript/figures/observation.svg": chart(flat)}
+    for name, drawing in plates(census, catalog, results).items():
+        files[ROOT / 'docs/manuscript/figures' / name] = drawing
     for path, contents in files.items():
         if args.write:
             path.write_text(contents, encoding="utf-8")

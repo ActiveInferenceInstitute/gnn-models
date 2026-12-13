@@ -60,7 +60,24 @@ class SensitivityTests(unittest.TestCase):
         self.assertEqual(result["first_state_0"], "2/3")
         self.assertEqual(result["predicted_state_0"], ["11/15", "11/30"])
         for value in ("-1/10", "2", "1/0", "NaN"):
-            run = subprocess.run([*cmd, "--prior", value], capture_output=True)
+            run = subprocess.run([*cmd, "--prior", value], check=False, capture_output=True)
             self.assertNotEqual(run.returncode, 0)
             self.assertEqual(run.stdout, b"")
             self.assertNotIn(b"Traceback", run.stderr)
+
+    def test_contrast_slopes_at_the_shared_tie(self):
+        ref = ControlledReference().verify()
+        A, B = rational(ref["A"]), rational(ref["B"])
+        p = Fraction(1, 15)
+        for (u, v), expected in zip(A, ("36/25", "900/289", "4725/2738"), strict=True):
+            # For each starting state, sum paths to each terminal state.
+            # N and Z are affine in p, so (N/Z)' has constant numerator.
+            rates = []
+            for a in (0, 1):
+                n = [A[0][j] * B[1][j][a] * v for j in (0, 1)]
+                z = [n[j] + A[0][j] * B[0][j][a] * u for j in (0, 1)]
+                evidence = p * z[0] + (1 - p) * z[1]
+                rates.append((n[0] * z[1] - n[1] * z[0]) / evidence**2)
+            slope = Fraction(27, 8) * u * v / ((11 * u + 9 * v) / 20)**2
+            self.assertEqual(rates[1] - rates[0], slope)
+            self.assertEqual(str(slope), expected)
