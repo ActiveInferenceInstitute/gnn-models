@@ -38,4 +38,9 @@ chosen transition.
     gnn-models controlled record > controlled.record.json
     gnn-models controlled reference > controlled-reference.json
 
+Use `gnn-models controlled compare` to compare actions for each possible
+second observation. Try `--prior 1/15` to make both predictions coincide.
+The [command reference](docs/reference/catalog.md#compare-the-actions-under-another-prior)
+defines the sign of the comparison and links to its derivation.
+
 [Contributing](https://github.com/ActiveInferenceInstitute/.github/blob/main/CONTRIBUTING.md) · [Security policy](https://github.com/ActiveInferenceInstitute/.github/blob/main/SECURITY.md)
