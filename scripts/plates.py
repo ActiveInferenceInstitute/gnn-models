@@ -6,9 +6,9 @@ from xml.etree import ElementTree as ET
 from gnn_models.catalog import json_object
 from gnn_models.controlled import ControlledReference, compare_actions
 
-PAPER, INK, MUTE, RULE = "#f7f5eb", "#103136", "#385656", "#c6d1c7"
-TEAL, RUST, BLUE = "#006a62", "#a13620", "#31528a"
-GOLD, MINT = "#fbd071", "#83e4c3"
+PAPER, INK, MUTE, RULE = "#fcfcfc", "#121212", "#4c4c4c", "#b2b2b2"
+TEAL, RUST, BLUE = "#262626", "#646464", "#434343"
+GOLD, MINT = "#ffffff", "#a7a7a7"
 
 
 class Plate:
@@ -74,14 +74,14 @@ def cover(tie):
     """One highlighted sector in fifteen encodes the exact tie prior."""
     page = Plate(
         "One prior, three ties",
-        "One gold sector in fifteen marks the common crossing of three comparisons.",
+        "One white sector in fifteen marks the common crossing of three comparisons.",
         True,
     )
     page.text(44, 62, "GNN   /   REFERENCE MODELS", 21, MINT, bold=True)
     page.text(856, 62, "PRIOR SENSITIVITY", 21, PAPER, "end")
-    page.line(44, 89, 856, 89, "#406964")
+    page.line(44, 89, 856, 89, "#5c5c5c")
     for radius in (160, 231, 300, 344):
-        page.add("circle", cx=450, cy=455, r=radius, fill="none", stroke="#38635d")
+        page.add("circle", cx=450, cy=455, r=radius, fill="none", stroke="#454545")
     for sector in range(tie.denominator):
         color = GOLD if sector < tie.numerator else MINT
         angle = 360 * sector / tie.denominator
@@ -95,13 +95,13 @@ def cover(tie):
                 transform=f"rotate({angle:g} 450 455) rotate({(j - 5) * 2} 450 227)",
                 fill="none",
                 stroke=color,
-                stroke_width=2 if sector == 0 else 1.4,
+                stroke_width=3.5 if sector < tie.numerator else 1.4,
             )
         page.add(
             "circle",
             cx=450,
             cy=111,
-            r=6,
+            r=10 if sector < tie.numerator else 6,
             fill=color,
             data_sector=sector,
             transform=f"rotate({angle:g} 450 455)",
@@ -142,7 +142,7 @@ def census_plate(census, catalog):
             cx=x,
             cy=y,
             r=31,
-            fill=TEAL if picked else "#dee7df",
+            fill=TEAL if picked else "#dedede",
             data_path=path,
             data_selected=int(picked),
         )
