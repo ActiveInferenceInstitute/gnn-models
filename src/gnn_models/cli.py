@@ -2,9 +2,10 @@
 import argparse
 import json
 import sys
+from fractions import Fraction
 
 from .catalog import Catalog
-from .controlled import ControlledReference
+from .controlled import ControlledReference, compare_actions
 
 
 def main(argv=None):
@@ -15,12 +16,23 @@ def main(argv=None):
         sub.add_parser(name).add_argument("id")
     sub.add_parser("verify").add_argument("id", nargs="?")
     controlled = sub.add_parser("controlled", help="export or verify the controlled reference case")
-    controlled.add_argument("asset", choices=["source", "record", "reference", "verify"])
+    controlled.add_argument("asset", choices=["source", "record", "reference", "verify", "compare"])
+    controlled.add_argument("--prior", help="prior probability of state 0 for compare, e.g. 1/15")
     args = parser.parse_args(argv)
     try:
         if args.command == "controlled":
             reference = ControlledReference()
-            reference.verify()
+            data = reference.verify()
+            if args.asset == "compare":
+                try:
+                    value = args.prior if args.prior is not None else data["D"][0]
+                    prior = Fraction(value)
+                except (ValueError, ZeroDivisionError) as exc:
+                    raise ValueError("expected a rational prior in [0, 1]") from exc
+                print(json.dumps(compare_actions(data, prior), indent=2))
+                return 0
+            if args.prior is not None:
+                parser.error("--prior applies only to controlled compare")
             if args.asset == "verify":
                 print("Controlled reference matches the source, record and rational posteriors.")
             else:

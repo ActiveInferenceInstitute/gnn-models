@@ -24,3 +24,22 @@ three assets. The controlled case has its own gnn-controlled-reference/v1
 identity, with an explicit reader revision, source and record hashes,
 transition axes, and rational filtered posteriors. The archived catalog and its
 three input identities retain their exact byte bindings.
+
+## Compare the actions under another prior
+
+`gnn-models controlled compare` uses the packaged prior of 1/4 for state
+zero. Supply `--prior 1/15` for the tie or `--prior 0` to reverse the
+ordering. The argument accepts an integer, decimal or fraction in [0, 1].
+Varying the prior leaves the packaged source, record and reference untouched.
+
+The `gnn-controlled-comparison/v1` JSON names both original digests and the
+prior used. The first observation is zero. `first_state_0` is the filtered
+probability before the transition. `predicted_state_0` gives the two
+predictions in action order. Each outcome contains the second observation,
+the two updated probabilities of state one in that order and their signed
+difference (action one minus action zero). Probabilities and differences are
+rational strings. No backend run is implied.
+
+The [derivation](../manuscript/02_methods.md#varying-the-prior) explains
+why every reading ties at the same prior. The sensitivity calculation is
+specific to this two-state fixture with positive likelihoods.

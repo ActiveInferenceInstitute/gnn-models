@@ -73,9 +73,62 @@ class ControlledReference:
             raise CatalogError("Extracted transition axes differ from the controlled reference")
 
         prior, likelihood, transition = (rational(reference[name]) for name in ("D", "A", "B"))
-        for case in reference["cases"]:
-            (action,) = case["actions"]
+        # This fixture certifies exactly one path per action. Validate before
+        # indexing so bools and negative subscripts cannot stand in for labels.
+        cases = reference.get("cases")
+        if not isinstance(cases, list) or len(cases) != 2:
+            raise CatalogError("Controlled reference requires two action cases")
+        seen = set()
+        for case in cases:
+            if not isinstance(case, dict):
+                raise CatalogError("Controlled case must be an object")
+            observations, actions = case.get("observations"), case.get("actions")
+            if (observations != [0, 2] or any(type(i) is not int for i in observations)
+                    or not isinstance(actions, list) or len(actions) != 1
+                    or type(actions[0]) is not int or actions[0] not in (0, 1)
+                    or actions[0] in seen):
+                raise CatalogError("Expected observations [0, 2] and distinct actions 0 and 1")
+            (action,) = actions
+            seen.add(action)
             result = enumerate_filter(prior, likelihood, transition, case["observations"], action)
             if result != case["posteriors"]:
                 raise CatalogError("Rational filtering result differs from the declared reference")
         return reference
+
+
+def compare_actions(reference, prior):
+    """Compare final state 1 at a common observation for the verified binary fixture."""
+    if not isinstance(prior, Fraction) or not 0 <= prior <= 1:
+        raise CatalogError("Expected a rational prior in [0, 1]")
+    likelihood, transition = (rational(reference[key]) for key in ("A", "B"))
+    if any(value <= 0 for row in likelihood for value in row):
+        raise CatalogError("The crossing requires strictly positive likelihoods")
+    # At x = P(first state 0 | observation 0), the difference in predicted
+    # state 0 probabilities is x*d0 + (1-x)*d1, affine in x.
+    d0, d1 = (row[0] - row[1] for row in transition[0])
+    if not d0 > 0 > d1:
+        raise CatalogError("The reference must have a single interior crossing")
+    l0, l1 = likelihood[0]
+    tie = -l1 * d1 / (l0 * d0 - l1 * d1)
+    x = prior * l0 / (prior * l0 + (1 - prior) * l1)
+    predicted = [x * transition[0][0][a] + (1 - x) * transition[0][1][a] for a in (0, 1)]
+    outcomes = []
+    for index, (left, right) in enumerate(likelihood):
+        posterior = [right * (1 - q) / (left * q + right * (1 - q)) for q in predicted]
+        outcomes.append({
+            "observation": index,
+            "state_1": list(map(str, posterior)),
+            "difference": str(posterior[1] - posterior[0]),
+        })
+    return {
+        "schema": "gnn-controlled-comparison/v1",
+        "source_sha256": reference["source_sha256"],
+        "record_sha256": reference["record_sha256"],
+        "prior_state_0": str(prior),
+        "first_observation": 0,
+        "first_state_0": str(x),
+        "tie_prior": str(tie),
+        "actions": [0, 1],
+        "predicted_state_0": list(map(str, predicted)),
+        "outcomes": outcomes,
+    }
