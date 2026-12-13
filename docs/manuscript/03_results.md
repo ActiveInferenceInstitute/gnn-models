@@ -16,3 +16,20 @@ The controlled fixture sits outside the archived corpus census. Both actions
 give first posterior $(2/3,1/3)$ after reading zero. After reading two, action
 zero gives $(11/39,28/39)$ and action one gives $(11/144,133/144)$. The different
 results provide a check on action selection and transition axes.
+
+## Where the two actions exchange order
+
+For the original prior $p=1/4$, action one yields the greater probability
+of state one at each possible second reading. Below $p=1/15$ the comparison
+reverses. At the crossing the actions have identical predictions. All 363
+paired comparisons agreed exactly with latent-path enumeration.
+
+| Second reading | State one after action zero | State one after action one | Difference |
+| --- | ---: | ---: | ---: |
+| 0 | 2/35 | 19/85 | 99/595 |
+| 1 | 8/41 | 38/71 | 990/2911 |
+| 2 | 28/39 | 133/144 | 385/1872 |
+
+Each row conditions on the same pair of readings under both actions.
+The readings themselves can have different probabilities under the two
+actions. The comparison alone supplies no preference or optimal policy.

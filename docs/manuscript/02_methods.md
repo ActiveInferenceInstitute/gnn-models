@@ -12,3 +12,28 @@ through the previous and next states and summed the weights ending in each
 next state. Each path weight multiplies the initial prior, first likelihood,
 selected transition and second likelihood. This sums over the earlier state
 without updating the reported first posterior.
+
+## Varying the prior
+
+For a sensitivity analysis we held the likelihood and both transitions fixed.
+Write $p$ for the initial probability of state zero. After reading zero,
+Bayes' rule gives $x=6p/(1+5p)$. The two actions predict state zero with
+probabilities $q_0=2/5+x/2$ and $q_1=7/10-x/2$. A second reading with
+likelihoods $u,v>0$ in state order gives state one probability
+
+$$
+f(q)=\frac{v(1-q)}{u q+v(1-q)}.
+$$
+
+Subtracting the fractions gives
+
+$$
+f(q_1)-f(q_0)=
+\frac{uv(x-3/10)}{[u q_0+v(1-q_0)][u q_1+v(1-q_1)]}.
+$$
+
+The denominator stays positive. All three readings therefore give the same
+crossing, at $x=3/10$ or $p=1/15$. We compared the sequential calculation
+with enumeration of all latent paths at each prior $i/120$ for integer
+$i$ from zero through 120. This grid includes the exact tie and both
+endpoints. All calculations used rational arithmetic.
