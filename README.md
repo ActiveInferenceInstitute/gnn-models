@@ -44,3 +44,7 @@ The [command reference](docs/reference/catalog.md#compare-the-actions-under-anot
 defines the sign of the comparison and links to its derivation.
 
 [Contributing](https://github.com/ActiveInferenceInstitute/.github/blob/main/CONTRIBUTING.md) · [Security policy](https://github.com/ActiveInferenceInstitute/.github/blob/main/SECURITY.md)
+
+## Active Inference Skills
+
+See the [repository skill bundle](skills/README.md) for portable procedures, their source revisions, and installation instructions.
