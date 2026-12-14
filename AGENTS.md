@@ -10,6 +10,9 @@ Run these commands from the repository root with Python 3.14 or later.
 The local **check** run at the proposed commit supplies merge evidence
 while organization hosted CI is unavailable. Retain its output with the
 commit ID. A clean run executes the unit tests and checks the study.
+Use an ordinary writable checkout. Tamper tests copy the packaged data
+into a temporary directory and change the copies. A read-only source
+archive can propagate its permissions and cause a spurious failure.
 
 ```sh
 PYTHON=python3 ./run.sh check
@@ -26,6 +29,19 @@ PYTHON=python3 ./run.sh paper
 
 `paper-check` validates the paper sources. `paper` builds the PDF, HTML and
 hash manifest under `output/manuscript/`. Neither runs the catalog tests.
+
+## Check the scientific boundary
+
+- For an export change, run the [noisy observation walkthrough](docs/tutorials/select-a-model.md).
+  Compare the exact source and record bytes as well as the posterior.
+  [Catalog tests](tests/test_catalog.py) cover the command contract.
+- For a controlled transition, check both the default prior and the tie at
+  `1/15`. The [sensitivity tests](tests/test_sensitivity.py) exercise how
+  the comparison changes with the prior. Keep the observation sequence
+  fixed when comparing actions.
+- For a figure, match the numerical labels and marks to the underlying
+  records using the [plate checks](tests/test_plates.py). Preserve the
+  distinction between a calculated expectation and an engine receipt.
 
 ## Preserve reproducibility
 
