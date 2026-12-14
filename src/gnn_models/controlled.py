@@ -66,6 +66,8 @@ class ControlledReference:
             raise CatalogError("Controlled reference requires a source-bound clean model record")
 
         extracted = record["extraction"]
+        if rational(extracted["C_vector"]) != [0, 0, 0]:
+            raise CatalogError("Controlled reference requires three neutral preference logits")
         for name, key in (("D", "D_vector"), ("A", "A_matrix"), ("B", "B_matrix")):
             if rational(extracted[key]) != rational(reference[name]):
                 raise CatalogError(f"Extracted {name} differs from the independent rational reference")
@@ -96,8 +98,8 @@ class ControlledReference:
         return reference
 
 
-def compare_actions(reference, prior):
-    """Compare final state 1 at a common observation for the verified binary fixture."""
+def forecast(reference, prior):
+    """Stop after reading zero, before observing the second outcome."""
     if not isinstance(prior, Fraction) or not 0 <= prior <= 1:
         raise CatalogError("Expected a rational prior in [0, 1]")
     likelihood, transition = (rational(reference[key]) for key in ("A", "B"))
@@ -112,6 +114,12 @@ def compare_actions(reference, prior):
     tie = -l1 * d1 / (l0 * d0 - l1 * d1)
     x = prior * l0 / (prior * l0 + (1 - prior) * l1)
     predicted = [x * transition[0][0][a] + (1 - x) * transition[0][1][a] for a in (0, 1)]
+    return likelihood, x, tie, predicted
+
+
+def compare_actions(reference, prior):
+    """Compare final state 1 at a common observation for the verified binary fixture."""
+    likelihood, x, tie, predicted = forecast(reference, prior)
     outcomes = []
     for index, (left, right) in enumerate(likelihood):
         posterior = [right * (1 - q) / (left * q + right * (1 - q)) for q in predicted]

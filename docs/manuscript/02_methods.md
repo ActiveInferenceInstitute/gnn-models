@@ -63,3 +63,71 @@ and $1-p$ gives an affine numerator and denominator for the posterior.
 We differentiated their ratio directly, then subtracted the two rates.
 
 The positive sign in [@eq:prior-sensitivity-derivative] rules out a second crossing for a fixed reading. The magnitudes still depend on the likelihoods.
+
+## From a measured reading to a prospective decision
+
+A second reading is unavailable at action selection. To separate that
+decision from the filtering comparison, we retain the first observation
+$0$ and sum over the possible next readings. Our convention uses discrete
+risk plus ambiguity [@daCosta2020]. We specify the future belief and
+policy terms explicitly because the placement of preferences matters
+when comparing expected and generalized objectives [@parr2019].
+
+Let $A$ be the column-stochastic likelihood, $r_a$ the predicted state
+law for action $a$, $y_a=A r_a$ and $P$ the initial state law. Define
+$h_s=H(A_{\cdot s})$ in nats. Let $c_d$ denote the softmax of a vector
+$d$ of outcome preference logits. The reference stores $d=0$. At the
+exact first posterior, variational free energy equals the surprisal of
+the observed reading. The one-step expected free energy uses the forecast.
+
+$$
+F_0=-\log (AP)_0,\qquad
+G_a(d)=D_{\mathrm{KL}}(y_a\,\|\,c_d)+r_a^\top h .
+$$ {#eq:meter-free-energies}
+
+For this example choose policy weights $w=(2/3,1/3)$ and policy prior
+$u=(1/2,1/2)$. They stay fixed when the state prior changes. For a trial
+future state law $b_a$ define the future contribution $J_a$ and the
+generalized objective $\mathcal F$ by
+
+$$
+J_a(b_a)=D_{\mathrm{KL}}(b_a\,\|\,r_a)
++D_{\mathrm{KL}}(Ab_a\,\|\,c_d)+b_a^\top h .
+$$ {#eq:meter-future}
+
+$$
+\mathcal F(b)=F_0+D_{\mathrm{KL}}(w\,\|\,u)+\sum_a w_a J_a(b_a).
+$$ {#eq:meter-generalized}
+
+Substitution into [@eq:meter-future] gives $J_a(r_a)=G_a(d)$.
+The first two terms in [@eq:meter-generalized] remain. Equality at
+prediction establishes neither that $r_a$ minimizes $J_a$ nor that
+the three functionals are interchangeable.
+
+## A sharp threshold for a shared change in preferences
+
+Write $g(d)=G_0(d)-G_1(d)$, $v=y_0-y_1$ and
+$T=\tfrac12\sum_i |v_i|$. The softmax log normalizer in
+[@eq:meter-free-energies] cancels between the actions. Subtracting
+the smallest logit leaves the contrast unchanged because $\sum_i v_i=0$.
+
+$$
+g(d)=g(0)-v^\top d,\qquad
+|g(d)-g(0)|\leq T(\max_i d_i-\min_i d_i).
+$$ {#eq:shared-shift}
+
+The positive and negative parts of $v$ each have mass $T$. For positive
+$g(0)$ place the largest logit on all positive components of $v$ and
+zero elsewhere. For negative $g(0)$ select the negative components.
+Both constructions attain [@eq:shared-shift]. When $T>0$ the least
+logit range that can produce a tie is therefore
+
+$$
+s_{\mathrm{tie}}=|g(0)|/T .
+$$ {#eq:tie-span}
+
+The tie is attained. Starting from a strict ranking, a strict reversal
+requires a larger range. At the identical forecasts of this meter the
+two actions have equal ambiguity as well. Thus all shared logits give a
+tie and [@eq:tie-span] is undefined. Allowing each action its own
+preference law removes the cancellation and changes the problem.

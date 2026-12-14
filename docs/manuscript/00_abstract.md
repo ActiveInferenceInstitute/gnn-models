@@ -5,3 +5,7 @@ Can a downstream tool select a model by name and independently check what its re
 In a separate controlled model we varied the prior and derived the
 probability at which two actions exchange the order of their final
 posteriors. The crossing occurs at 1/15 for all three second readings.
+Before that reading, neutral preferences at the reference prior favor
+action one. We derive the smallest common preference change that can
+remove this advantage. The minimum logit range is about 0.115901. At
+the crossing prior, every common preference preserves equality.
