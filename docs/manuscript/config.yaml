@@ -1,4 +1,5 @@
 title: "A source-bound reference corpus for Generalized Notation Notation models"
+equations: aii-publish/v1
 variables: evidence/variables.json
 evidence:
   - evidence/study.json
