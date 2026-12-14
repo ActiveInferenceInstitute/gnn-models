@@ -43,3 +43,46 @@ rational strings. No backend run is implied.
 The [derivation](../manuscript/02_methods.md#varying-the-prior) explains
 why every reading ties at the same prior. The sensitivity calculation is
 specific to this two-state fixture with positive likelihoods.
+
+## Which action costs less before the next reading?
+
+```sh
+gnn-models controlled decision
+gnn-models controlled decision --prior 1/15
+```
+
+Use `compare` to condition on a particular second reading. Use `decision` to
+average over all possible second readings. Both commands use the same binary
+model and the same first reading, zero. The input prior refers to state zero
+before that reading. The default is 1/4. Both commands first verify the
+controlled reference, including its three zero preference logits.
+
+The `gnn-controlled-decision/v1` report preserves the reader, source and
+record identifiers. Probabilities and total variation use rational strings.
+Logarithmic costs use decimal strings in nats. Action indices are zero-based.
+Minimize cost. A positive `gap_0_minus_1` favors action one.
+
+| Field | Interpretation at the default prior |
+| --- | --- |
+| `vfe` | Variational free energy at the posterior after reading zero, about 1.491655. |
+| `actions[].efe` | One-step expected free energy, about 0.910489 and 0.884991 in action order. |
+| `actions[].future_at_prediction` | The future part of the generalized objective evaluated at the predicted state law. It equals the corresponding expected cost. |
+| `actions[].future_at_uniform` | The same future part at a uniform candidate law, about 0.990775 and 0.904850. |
+| `gfe_at_prediction` | Generalized objective including the past and the policy divergence, about 2.450277. The example fixes weights (2/3, 1/3) and prior (1/2, 1/2) independently of the model prior. |
+| `forecast_tv` | Total variation of the two outcome distributions, 11/50. |
+| `tie_span`, `tie_logits` | The minimum range and one attaining vector for a common change of preference, about (0.115901, 0.115901, 0). |
+
+The [derivation](../manuscript/02_methods.md) explains why adding a constant
+to every logit leaves the comparison unchanged. A tiny increase along the
+same direction crosses the tie. The command keeps at least 60 decimal digits
+during the evaluation, adding precision for small forecast distances.
+The logarithmic results are numerical approximations. If the absolute gap
+per unit of total variation is at most 1e-45, the command reports
+`numerically_unresolved` and withholds the optimizer. When the outcome
+laws coincide exactly at prior 1/15, every common preference preserves
+equality. In that case `identical_forecasts` has no preferred action and
+both threshold fields are null. A strict preference reversal is impossible.
+
+This comparison uses the one-step, neutral-preference convention of this
+meter. The two policy weights and the uniform trial are declared examples.
+They are independent of any external inference engine.
