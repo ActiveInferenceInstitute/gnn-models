@@ -2,13 +2,15 @@
 
 Select a Generalized Notation Notation model by stable ID, export the original Markdown or its public core model record, and check a stated scientific expectation. The three included cases cover a fully observable process, noisy binary observations, and a factorized model. Installation includes the examples and their records. The catalog works offline with the Python standard library.
 
+[Run a local check](#run-from-a-source-checkout) · [Follow the noisy observation](docs/tutorials/select-a-model.md) · [Read the data contract](docs/reference/catalog.md)
+
 ## Install a release
 
 Use Python 3.14 or 3.15 on Linux and an authenticated GitHub CLI with access
 to [the repository releases](https://github.com/ActiveInferenceInstitute/gnn-models/releases).
-These commands select the latest published release. You can set the tag to
-any published release listed for the repository. The checkout instructions
-below are available before the first release.
+The commands below select the latest wheel. To reproduce a study, set
+`tag` to its published tag before downloading. Keep the tag and the wheel
+digest with the result. Checkout examples use files from this repository.
 
 ```sh
 repo=ActiveInferenceInstitute/gnn-models
@@ -21,25 +23,45 @@ uv tool install --python 3.14 --no-index "$downloads"/gnn_models-*-py3-none-any.
 ## Run from a source checkout
 
 ```sh
-uv sync --locked
-uv run gnn-models list
-uv run gnn-models verify two_state_bistable
-uv run gnn-models record two_state_bistable > model.record.json
+uv sync --locked --python 3.14
+uv run --locked gnn-models list
+uv run --locked gnn-models verify two_state_bistable
+sample=$(mktemp -d)
+uv run --locked gnn-models source two_state_bistable > "$sample/model.md"
+uv run --locked gnn-models record two_state_bistable > "$sample/record.json"
+uv run --locked gnn-models list > "$sample/catalog.json"
 ```
 
+For observation zero, `result.posterior` in the first verification record
+is `["4/5", "1/5"]`. The likelihood row is 0.8 and 0.2 and the prior is
+uniform. Multiplication by the prior and normalization recover that row.
+This calculation uses exact fractions. To check a native engine, pass all
+three files to [gnn-execute](https://github.com/ActiveInferenceInstitute/gnn-execute#quick-start).
+Keep the original bytes so the source and record digests still agree.
+
 [Documentation](docs/README.md) · [Graphical abstracts](docs/graphical-abstracts.md) · [Methods manuscript](docs/manuscript/README.md) · [Citation](CITATION.cff) · [Attribution](NOTICE)
+
+## Compare two actions
 
 The package also includes an independent two-observation reference. The first
 posterior is identical for both actions. The next posterior depends on the
 chosen transition.
 
-    gnn-models controlled verify
-    gnn-models controlled source > controlled.gnn.md
-    gnn-models controlled record > controlled.record.json
-    gnn-models controlled reference > controlled-reference.json
+Continue in the same checkout and shell. For a release installation,
+run the executable directly and choose a fresh export directory.
 
-Use `gnn-models controlled compare` to compare actions for each possible
-second observation. Try `--prior 1/15` to make both predictions coincide.
+```sh
+uv run --locked gnn-models controlled verify
+uv run --locked gnn-models controlled source > "$sample/controlled.gnn.md"
+uv run --locked gnn-models controlled record > "$sample/controlled.record.json"
+uv run --locked gnn-models controlled reference > "$sample/controlled-reference.json"
+uv run --locked gnn-models controlled compare --prior 1/15
+```
+
+With this alternative prior the first state-zero probability is `3/10`.
+Both actions predict `11/20` for state zero, so the posterior differences
+vanish for every second observation. The comparison leaves the exported
+reference at its original prior.
 The [command reference](docs/reference/catalog.md#compare-the-actions-under-another-prior)
 defines the sign of the comparison and links to its derivation.
 
