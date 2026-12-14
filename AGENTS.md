@@ -7,9 +7,9 @@ Follow a local `SKILL.md` for task routing if a subpackage supplies one.
 ## Check a change
 
 Run these commands from the repository root with Python 3.14 or later.
-The local **check** run at the proposed commit supplies merge evidence
-while organization hosted CI is unavailable. Retain its output with the
-commit ID. A clean run executes the unit tests and checks the study.
+Use the local **check** run on the exact proposed commit as the default
+merge gate. Retain its output, Python version and commit SHA with the
+review. A clean run executes the unit tests and checks the study.
 Use an ordinary writable checkout. Tamper tests copy the packaged data
 into a temporary directory and change the copies. A read-only source
 archive can propagate its permissions and cause a spurious failure.
