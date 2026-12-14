@@ -58,7 +58,7 @@ a uniform future state law in [@eq:meter-future] gives $0.990775$ and
 $0.904850$ nats. This changes both future contributions while preserving
 the first observation and the policy weights.
 
-The forecasts have total variation $11/50$. Equation [@eq:tie-span]
+Substituting the forecast distance $11/50$ in [@eq:tie-span]
 gives a tie at a logit range of about $0.115901$. Raising the logits
 of readings zero and one together by this amount, relative to reading
 two, removes the advantage of action one. Increasing that shift by
