@@ -43,3 +43,25 @@ therefore predict increases of about 1.44, 3.11 and 1.73 percentage
 points in the respective contrasts. These are local linear
 approximations. The steepest curve near the tie corresponds to
 reading one, even though all three curves change sign together.
+
+## How far the preferences can move before the decision changes
+
+At prior $1/4$, reading zero has mass $9/40$ and leaves posterior
+probability $2/3$ on state zero. Thus $F_0=1.491655$ nats to six
+decimal places. The predicted probabilities of state zero are $11/15$
+and $11/30$. With neutral preferences [@eq:meter-free-energies] gives
+$0.910489$ and $0.884991$ nats. Minimizing the prospective cost selects
+action one before any second reading arrives.
+
+At prediction the generalized objective is $2.450277$ nats. Substituting
+a uniform future state law in [@eq:meter-future] gives $0.990775$ and
+$0.904850$ nats. This changes both future contributions while preserving
+the first observation and the policy weights.
+
+Substituting the forecast distance $11/50$ in [@eq:tie-span]
+gives a tie at a logit range of about $0.115901$. Raising the logits
+of readings zero and one together by this amount, relative to reading
+two, removes the advantage of action one. Increasing that shift by
+ten percent favors action zero. At prior $1/15$ the forecast distance
+vanishes. These two ties have different causes and respond differently
+to a further change of preferences.

@@ -67,6 +67,16 @@ defines the sign of the comparison and links to its derivation.
 
 [Contributing](https://github.com/ActiveInferenceInstitute/.github/blob/main/CONTRIBUTING.md) · [Security policy](https://github.com/ActiveInferenceInstitute/.github/blob/main/SECURITY.md)
 
+## Choose before the next observation
+
+Run `uv run --locked gnn-models controlled decision` to compare expected
+costs before the second reading. With the reference prior, action one
+costs less. A shared logit range of about 0.115901 can bring the two
+actions to a tie. At prior 1/15 the forecasts already coincide and every
+shared preference preserves the tie. The [decision guide](docs/reference/catalog.md#which-action-costs-less-before-the-next-reading)
+separates the observed cost, the two action costs and the generalized
+objective and explains how to reproduce both cases.
+
 ## Active Inference Skills
 
 See the [repository skill bundle](skills/README.md) for portable procedures, their source revisions, and installation instructions.
