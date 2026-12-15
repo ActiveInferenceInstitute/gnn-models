@@ -63,3 +63,15 @@ hash manifest under `output/manuscript/`. Neither runs the catalog tests.
   and all manuscript figures by default. Inspect a corpus change against its
   pinned source before using `--write`. Review all generated differences
   and rerun the checks. Preserve attribution in [NOTICE](NOTICE).
+
+## Read the Institute readiness results
+
+The catalog and its command-line tools export local data and check the reference study. A catalog check cannot certify downstream inference.
+
+The [readiness manifest](.aii/readiness.json) declares the Python library
+tier because the package does not operate a persistent HTTP service.
+Its baseline identifies the default commit examined before adoption.
+Keep the local commands above as the project checks. Record the candidate
+commit, interpreter, command, exit status, executed tests and skips together.
+A missing hosted check stays missing in the Institute report. The manifest
+grants no waivers and publishes no status.
