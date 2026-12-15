@@ -16,6 +16,8 @@ evidence:
   - src/gnn_models/data/controlled/reference.json
   - src/gnn_models/decision.py
   - tests/test_decision.py
+  - src/gnn_models/policy.py
+  - tests/test_policy.py
   - tests/test_sensitivity.py
   - scripts/plates.py
   - tests/test_plates.py

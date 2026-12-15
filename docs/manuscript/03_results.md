@@ -65,3 +65,20 @@ two, removes the advantage of action one. Increasing that shift by
 ten percent favors action zero. At prior $1/15$ the forecast distance
 vanishes. These two ties have different causes and respond differently
 to a further change of preferences.
+
+## A change of sign from action selection alone
+
+Let the probabilities of choosing action zero in states zero and one
+be $3/4$ and $1/4$. At the reference prior $1/4$, the first reading
+gives $x=2/3$. Observing action zero increases this to $6/7$ by
+[@eq:action-selection]. After reading two, the probability of state
+zero is $29/71$ for the selected action and $11/39$ for the externally
+set action.
+
+At prior $1/17$ the ordering itself changes. The externally set gap
+in predicted state zero probabilities is $-3/110$. The selected
+posteriors are $9/17$ and $1/9$, so [@eq:selection-gap] gives
+$31/1530>0$. Each action has positive probability in each state.
+Thus the reversal does not require missing support. It follows from
+comparing different state mixtures. Inferring an intervention from
+observational records requires additional assumptions about selection.
