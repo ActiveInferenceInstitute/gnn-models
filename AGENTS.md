@@ -39,6 +39,9 @@ hash manifest under `output/manuscript/`. Neither runs the catalog tests.
   `1/15`. The [sensitivity tests](tests/test_sensitivity.py) exercise how
   the comparison changes with the prior. Keep the observation sequence
   fixed when comparing actions.
+- For [policy conditioning](tests/test_policy.py), compare both trajectories
+  against full joint path sums, including impossible selections, a
+  state-independent policy and the sign reversal at prior 1/17.
 - For a figure, match the numerical labels and marks to the underlying
   records using the [plate checks](tests/test_plates.py). Preserve the
   distinction between a calculated expectation and an engine receipt.

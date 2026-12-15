@@ -7,6 +7,7 @@ from fractions import Fraction
 from .catalog import Catalog
 from .controlled import ControlledReference, compare_actions
 from .decision import decision
+from .policy import policy_report
 
 
 def main(argv=None):
@@ -17,25 +18,39 @@ def main(argv=None):
         sub.add_parser(name).add_argument("id")
     sub.add_parser("verify").add_argument("id", nargs="?")
     controlled = sub.add_parser("controlled", help="export or verify the controlled reference case")
-    controlled.add_argument("asset", choices=["source", "record", "reference", "verify", "compare", "decision"])
-    controlled.add_argument("--prior", help="prior probability of state 0 for compare or decision, e.g. 1/15")
+    controlled.add_argument("asset", choices=["source", "record", "reference", "verify", "compare", "decision", "policy"])
+    controlled.add_argument("--prior", help="prior probability of state 0 for compare, decision or policy, e.g. 1/15")
+    controlled.add_argument(
+        "--action-zero", nargs=2, metavar=("STATE0", "STATE1"),
+        help="policy probabilities of action zero given each state (default 3/4 1/4)",
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "controlled":
             reference = ControlledReference()
             data = reference.verify()
-            if args.asset in ("compare", "decision"):
+            if args.action_zero is not None and args.asset != "policy":
+                parser.error("--action-zero applies only to controlled policy")
+            if args.asset in ("compare", "decision", "policy"):
                 try:
                     value = args.prior if args.prior is not None else data["D"][0]
                     prior = Fraction(value)
                 except (ValueError, ZeroDivisionError) as exc:
                     raise ValueError("expected a rational prior in [0, 1]") from exc
-                report = (compare_actions(data, prior) if args.asset == "compare"
-                          else decision(data, prior))
+                if args.asset == "policy":
+                    try:
+                        selection = tuple(map(Fraction, args.action_zero or ("3/4", "1/4")))
+                    except (ValueError, ZeroDivisionError) as exc:
+                        raise ValueError("expected rational selection probabilities") from exc
+                    report = policy_report(data, prior, selection)
+                elif args.asset == "compare":
+                    report = compare_actions(data, prior)
+                else:
+                    report = decision(data, prior)
                 print(json.dumps(report, indent=2, allow_nan=False))
                 return 0
             if args.prior is not None:
-                parser.error("--prior applies only to controlled compare or decision")
+                parser.error("--prior applies only to controlled compare, decision or policy")
             if args.asset == "verify":
                 print("Controlled reference matches the source, record and rational posteriors.")
             else:
