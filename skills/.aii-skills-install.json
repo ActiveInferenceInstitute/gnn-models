@@ -3,18 +3,18 @@
   "skills": {
     "aii-discrete-perception": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "d50dd8d9209479f116a1d7292b8031c463913de94291093ec7337e4c085d90af",
-      "references/shaded-disc.md": "d4609003409759a414e4840681c8b8e24e27ab6e6128445a5f511b29603c055c"
+      "SKILL.md": "b4c8765023253c043cde05770b63ac293c10657d4fc0fca7fc4d65b9df7f3de8",
+      "references/shaded-disc.md": "bd12e9195beb9228a3be0e330ece5c28205edfc51c548dcf063f9e626af18714"
     },
     "aii-validate-gnn": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "ab4cbaf6dc80c89816df496d029748ee17c0994b79b445438e17b18af6e2f55d",
-      "references/standalone-validation.md": "16bcd0d832c9b9dd824cde0ace0d253c564e1b35ddd865c9bd378e4f71eaf88b"
+      "SKILL.md": "a42d52d955a46c034d47f1260768f06e2e76358669ca701dde90ba4a8d85e12a",
+      "references/standalone-validation.md": "c9d55ce5382c6748446a97ea867304efae1d798aad744e072ed69d4121ef3390"
     },
     "aii-validate-gnn-model-record": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-      "SKILL.md": "2fc7b615ac243ac0533e3690dbbebad911539a998e1783e0eaa77a64b00a4aa9",
-      "references/installed-reader.md": "d257d8afc107c1f52a01b4fdf34bea345d9e6ba413ec01f4b29bcb319c38662d"
+      "SKILL.md": "fafa93973730ec8a965b75c678694db3375bf385f84c1d0a881746d2de389927",
+      "references/installed-reader.md": "aee4d5e117256c946edb4143a6a32b21a4ea7d2a3fcf9bbd96230b7eda743184"
     }
   },
   "target": "portable"
