@@ -77,6 +77,18 @@ shared preference preserves the tie. The [decision guide](docs/reference/catalog
 separates the observed cost, the two action costs and the generalized
 objective and explains how to reproduce both cases.
 
+## Compare observation with intervention
+
+With a prior of 1/17, both actions are possible in both states. Conditioning
+on the selected action reverses the ranking of the two state forecasts.
+Run the [selection example](docs/reference/catalog.md#was-the-action-chosen-or-set-externally)
+and compare a state-independent choice.
+
+```sh
+uv run --locked gnn-models controlled policy --prior 1/17
+uv run --locked gnn-models controlled policy --prior 1/17 --action-zero 1/2 1/2
+```
+
 ## Active Inference Skills
 
 See the [repository skill bundle](skills/README.md) for portable procedures, their source revisions, and installation instructions.
