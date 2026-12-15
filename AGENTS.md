@@ -42,6 +42,8 @@ hash manifest under `output/manuscript/`. Neither runs the catalog tests.
 - For [policy conditioning](tests/test_policy.py), compare both trajectories
   against full joint path sums, including impossible selections, a
   state-independent policy and the sign reversal at prior 1/17.
+  Recheck both ties and the [Lean proof](proofs/README.md) when changing
+  the meter probabilities or default selection mechanism.
 - For a figure, match the numerical labels and marks to the underlying
   records using the [plate checks](tests/test_plates.py). Preserve the
   distinction between a calculated expectation and an engine receipt.

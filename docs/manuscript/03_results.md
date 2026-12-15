@@ -82,3 +82,25 @@ $31/1530>0$. Each action has positive probability in each state.
 Thus the reversal does not require missing support. It follows from
 comparing different state mixtures. Inferring an intervention from
 observational records requires additional assumptions about selection.
+
+## Which prior mixtures reverse the ordering?
+
+The first reading multiplies the state odds by six. Observing action
+zero then multiplies them by three, while observing action one divides
+them by three. Thus the two selected state probabilities are
+$18p/(1+17p)$ and $2p/(1+p)$. Substitution into [@eq:selection-gap]
+gives the following forecast differences, taking action zero minus
+action one in both comparisons.
+
+$$
+g_{\mathrm{set}}=\frac{3(15p-1)}{10(1+5p)},\qquad
+g_{\mathrm{obs}}=\frac{(19p-1)(11p+3)}{10(1+17p)(1+p)}.
+$$ {#eq:selection-window}
+
+All denominators in [@eq:selection-window] are positive. The observed
+forecasts tie at $1/19$ and the imposed forecasts tie at $1/15$.
+The orders disagree exactly on the open interval between these priors.
+A common next reading preserves both orders because its two likelihoods
+are positive. The interval depends on how the action was selected.
+It concerns probabilities alone. Comparing expected free energies also
+requires specifying preferences and accounting for ambiguity.
