@@ -82,7 +82,9 @@ objective and explains how to reproduce both cases.
 With a prior of 1/17, both actions are possible in both states. Conditioning
 on the selected action reverses the ranking of the two state forecasts.
 Run the [selection example](docs/reference/catalog.md#was-the-action-chosen-or-set-externally)
-and compare a state-independent choice.
+and compare a state-independent choice. With the default choice mechanism,
+the reversal occurs exactly between 1/19 and 1/15. The
+[proof and sign table](proofs/README.md) explain why the endpoints differ.
 
 ```sh
 uv run --locked gnn-models controlled policy --prior 1/17

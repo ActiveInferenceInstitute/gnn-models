@@ -117,3 +117,9 @@ under `observed`. At prior 1/17 the two action rankings reverse for
 all three readings. The state-independent example makes the two routes
 identical. All statements assume the same transitions and likelihood
 conditional on state and action under both routes.
+
+With the default selection probabilities, try `--prior 1/19` for a tie
+only in the observed forecasts and `--prior 1/15` for a tie only in
+the imposed forecasts. The signs disagree strictly between these
+values. See the [sign table and Lean proof](../../proofs/README.md).
+Changing the selection probabilities changes the calculation.
