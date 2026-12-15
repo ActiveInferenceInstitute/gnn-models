@@ -123,3 +123,89 @@ only in the observed forecasts and `--prior 1/15` for a tie only in
 the imposed forecasts. The signs disagree strictly between these
 values. See the [sign table and Lean proof](../../proofs/README.md).
 Changing the selection probabilities changes the calculation.
+
+## When does a mixed transition beat both actions?
+
+After reading zero, let a state-independent coin pick transition zero
+with probability $w$ and transition one otherwise. Consider two timings.
+If the branch is revealed before forecasting the next reading, average
+the two conditional costs. If the branch remains hidden, propagate
+through the mixed transition and evaluate the resulting state law.
+The latter describes an additional experiment with the existing two
+kernels. The bundled GNN record still declares two controls.
+
+```sh
+gnn-models controlled mixture --span 1/10
+gnn-models controlled mixture --span 1
+gnn-models controlled mixture --span 0 --weight 4/5
+gnn-models controlled mixture --prior 1/15
+```
+
+The prior defaults to 1/4. Supply an interior rational weight on action
+zero (default 1/2) and a nonnegative rational logit range budget in nats
+(default 1). The four examples give `strict_win` values of `all`, `some`,
+`none` and `none`. These describe the shared preferences for which the
+hidden mixture beats both fixed actions. In the last example the three
+forecasts and costs coincide for every shared preference.
+
+### What changes when the coin is hidden?
+
+Write $p,q$ for the two outcome laws and $m=wp+(1-w)q$. The corresponding
+predicted state law is mixed with the same weights. Minimize one-step
+[expected free energy](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/8e6e29c0d3d3d8edae9d59058535f39492d86d49/ontology.source.json#L1308)
+using the preceding risk plus ambiguity convention. The preference
+cross-entropy and expected ambiguity are affine in the forecast. The
+remaining entropy term gives
+
+$$
+w C_0 + (1-w) C_1 - C_m
+= H(m) - wH(p) - (1-w)H(q)
+= w D_{KL}(p\Vert m) + (1-w) D_{KL}(q\Vert m) = J .
+$$
+
+Thus the difference equals the information the reading carries about
+the coin. At the default prior and weight, the conditional mean is
+about 0.897740 nats, the mixed cost 0.869161 and $J$ about 0.028579
+under neutral preferences. The amount $J$ is invariant under a shared
+preference change. This experiment holds the past observation fixed.
+It introduces neither state-dependent action evidence nor the policy
+divergence of the generalized objective.
+
+### Why pairwise ties can be misleading
+
+Write $g=C_0-C_1$ at neutral preferences and $D$ for total variation
+between $p$ and $q$. With one shared logit increment of range at most
+$L$, the [attainable gap](https://github.com/ActiveInferenceInstitute/fep_formal/blob/bc337962001d74595072688f724893c432d7db77/specs/mathematical-foundations/continuity.md#exactly-which-action-gaps-can-a-shared-preference-reach)
+runs through the closed interval $[g-LD,g+LD]$. For any such gap
+$\Delta$, the mixed cost beats both endpoints precisely when
+
+$$
+-J/(1-w) < \Delta < J/w .
+$$
+
+At the default parameters both boundaries are reachable, near −0.057158
+and +0.057158 nats. Each gives a tie with one action. A simultaneous tie
+would require $J=0$, impossible for distinct forecasts with interior
+weights. At prior 1/15 both predicted states coincide, so $J$ and the
+gap both vanish. Equal outcome laws alone need not give equal ambiguity
+costs in a general observation model.
+
+### How to read the report
+
+`gnn-controlled-mixture/v1` binds the source, record and reader revision.
+State probabilities, outcome probabilities and `forecast_tv` are exact
+rational strings. Each pair under `bounds` encloses **one** scalar, lower
+then upper. The minimum and maximum reachable gaps have separate pairs.
+The two `tie_with_*_at_gap` values give the open window boundaries
+independently of the available budget. A boundary may lie outside the
+reachable interval.
+
+The command bounds each surprise $-\log p$ by summing the odd powers
+of $t=(1-p)/(1+p)$ through exponent 319 with coefficients $2/k$.
+Nonnegative powers and terms are rounded outward in units of $10^{-32}$.
+The remaining tail is at most $2t^{321}/(321(1-t^2))$. The comparison
+uses rational endpoints before outward decimal formatting. If the
+bounds cannot distinguish strict contact from overlap, the result is
+`unresolved`. Only exact equality of the forecasts sets
+`three_way_tie_possible` in this meter. See the
+[comparison proofs and their assumptions](../../proofs/README.md#when-is-the-mixed-cost-strictly-lower).
