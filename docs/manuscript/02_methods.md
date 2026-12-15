@@ -131,3 +131,32 @@ requires a larger range. At the identical forecasts of this meter the
 two actions have equal ambiguity as well. Thus all shared logits give a
 tie and [@eq:tie-span] is undefined. Allowing each action its own
 preference law removes the cancellation and changes the problem.
+
+## When an observed action is evidence about the earlier state
+
+With the action set externally, the first reading fixes the initial
+posterior $x$. Now suppose an observer records a choice made with
+known probabilities $e_i=P(a\mid S_0=i,o_0=0)$, while the observer
+cannot see $S_0$. Assume that given the state and action the transition
+and sensor laws are unchanged. Write $m_a=x e_0+(1-x)e_1$. When
+$m_a>0$, the selected action changes the earlier posterior by
+
+$$
+x_a=\frac{x e_0}{m_a},\qquad
+x_a-x=\frac{x(1-x)(e_0-e_1)}{m_a}.
+$$ {#eq:action-selection}
+
+By [@eq:action-selection] a state-independent choice leaves $x$ fixed.
+An action that never occurs gives no conditional distribution. We
+can still compute its externally set trajectory in the specified model.
+Substitution into the two transitions gives the selected forecast gap
+
+$$
+q_0^{\mathrm{obs}}-q_1^{\mathrm{obs}}
+=\frac{x_0+x_1}{2}-\frac{3}{10}.
+$$ {#eq:selection-gap}
+
+The fixed-action gap is $x-3/10$. The posterior probability of state
+zero after any common second reading is strictly increasing in its
+forecast. Opposite signs of these two gaps therefore reverse the
+posterior ordering for every second reading in this model.

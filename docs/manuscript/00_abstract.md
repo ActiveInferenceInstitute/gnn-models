@@ -9,3 +9,8 @@ Before that reading, neutral preferences at the reference prior favor
 action one. We derive the smallest common preference change that can
 remove this advantage. The minimum logit range is about 0.115901. At
 the crossing prior, every common preference preserves equality.
+
+We also compare two ways to encounter the same action. At a prior
+of 1/17, observing a state-dependent choice reverses the ordering
+obtained by setting each action externally. The example gives exact
+probabilities and retains support for both choices in each state.
