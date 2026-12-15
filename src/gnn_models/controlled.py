@@ -98,6 +98,11 @@ class ControlledReference:
         return reference
 
 
+def outcome_law(likelihood, state):
+    """Project a state distribution through the observation columns."""
+    return [sum(a * p for a, p in zip(row, state, strict=True)) for row in likelihood]
+
+
 def forecast(reference, prior):
     """Stop after reading zero, before observing the second outcome."""
     if not isinstance(prior, Fraction) or not 0 <= prior <= 1:

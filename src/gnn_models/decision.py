@@ -3,7 +3,7 @@
 from decimal import Context, Decimal, localcontext
 from fractions import Fraction
 
-from .controlled import forecast
+from .controlled import forecast, outcome_law
 
 
 def _number(ratio):
@@ -20,16 +20,12 @@ def _entropy(p):
     return -sum(_number(pi) * _number(pi).ln() for pi in p if pi)
 
 
-def _forecast(A, state):
-    return [sum(a * p for a, p in zip(row, state, strict=True)) for row in A]
-
-
 def decision(data, prior):
     """Compare costs in nats. The policy mixture is fixed, independent of prior."""
     A, posterior, _, predictions = forecast(data, prior)
     evidence = prior * A[0][0] + (1 - prior) * A[0][1]
     states = [[q, 1 - q] for q in predictions]
-    outcomes = [_forecast(A, state) for state in states]
+    outcomes = [outcome_law(A, state) for state in states]
     difference = [a - b for a, b in zip(*outcomes, strict=True)]
     tv = sum(map(abs, difference)) / 2
     neutral = [Fraction(1, 3)] * 3
@@ -42,7 +38,7 @@ def decision(data, prior):
         entropies = [_entropy(column) for column in zip(*A, strict=True)]
 
         def efe(candidate):
-            return _kl(_forecast(A, candidate), neutral) + sum(
+            return _kl(outcome_law(A, candidate), neutral) + sum(
                 _number(p) * h for p, h in zip(candidate, entropies, strict=True)
             )
 
