@@ -31,6 +31,24 @@ order, independently of any preferences or objective. The proof takes
 the numbers as inputs. Its connection to the packaged file is tested
 by rational comparisons in [the policy tests](../tests/test_policy.py).
 
+## When is the mixed cost strictly lower?
+
+[Mixture.lean](Mixture.lean) takes a weighted mean of the two costs minus
+a fixed advantage J. The [decision example](../docs/reference/catalog.md#when-does-a-mixed-transition-beat-both-actions)
+identifies J with the weighted Jensen–Shannon divergence. The theorem
+`Meter.Mixture.window` assumes the cost identity and derives both strict
+thresholds. `triple` shows when all three costs can agree. Given a closed
+interval of reachable gaps, `uniform` and `reachable` decide whether every
+or at least one gap lies in the open winning interval. Both results
+allow a singleton attainable interval.
+
+The [finite preference theorem](https://github.com/ActiveInferenceInstitute/fep_formal/blob/bc337962001d74595072688f724893c432d7db77/specs/mathematical-foundations/Continuity.lean)
+establishes the attainable interval separately. The proofs here cover
+comparison algebra. Formalizing the entropy identity, support conditions
+and composition is tracked in [FEP Formal #399](https://github.com/ActiveInferenceInstitute/fep_formal/issues/399).
+[The numerical tests](../tests/test_mixture.py) sum joint paths and
+evaluate information and cost independently of the interval calculation.
+
 ## Reproduce the checks
 
 Run `PYTHON=python3 ./run.sh check` from the repository root with
@@ -43,10 +61,11 @@ set `LEAN_PROJECT` to that project's absolute directory and run from
 the gnn-models root.
 
 ```sh
-proof="$PWD/proofs/Selection.lean"
-(cd "$LEAN_PROJECT" && lake env lean -DwarningAsError=true "$proof")
+for proof in "$PWD/proofs/Selection.lean" "$PWD/proofs/Mixture.lean"; do
+    (cd "$LEAN_PROJECT" && lake env lean -DwarningAsError=true "$proof") || exit 1
+done
 ```
 
-The four dependency reports should contain only `propext`,
+The four dependency reports per file should contain only `propext`,
 `Classical.choice` and `Quot.sound`. The optional proof has no effect
 on the Python package or its command output.

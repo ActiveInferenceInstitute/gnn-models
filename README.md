@@ -77,6 +77,15 @@ shared preference preserves the tie. The [decision guide](docs/reference/catalog
 separates the observed cost, the two action costs and the generalized
 objective and explains how to reproduce both cases.
 
+### Can a randomized control beat both actions?
+
+Run `uv run --locked gnn-models controlled mixture --span 1/10`.
+At the default prior, mixing the two transitions equally before the next
+reading gives a lower expected cost than either branch for **every**
+shared preference change of this range. Increase the budget to one nat
+and only some changes preserve the advantage. The [joint comparison](docs/reference/catalog.md#when-does-a-mixed-transition-beat-both-actions)
+explains the role of the unobserved choice.
+
 ## Compare observation with intervention
 
 With a prior of 1/17, both actions are possible in both states. Conditioning

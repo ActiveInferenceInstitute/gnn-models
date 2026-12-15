@@ -2,13 +2,13 @@
 
 from fractions import Fraction
 
-from .controlled import forecast, rational
+from .controlled import forecast, outcome_law, rational
 
 
 def _trajectory(likelihood, transition, initial, action):
     """Propagate one distribution over the earlier state, then condition on each reading."""
     q = sum(initial[i] * transition[0][i][action] for i in (0, 1))
-    mass = [u * q + v * (1 - q) for u, v in likelihood]
+    mass = outcome_law(likelihood, (q, 1 - q))
     return {
         "initial_state_0": str(initial[0]),
         "predicted_state_0": str(q),
