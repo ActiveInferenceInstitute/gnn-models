@@ -46,6 +46,29 @@ class PolicyTests(unittest.TestCase):
                 delta = F(left["state_0_by_reading"][y]) - F(right["state_0_by_reading"][y])
                 self.assertGreater(delta * gap, 0)
 
+    def test_entire_reversal_window(self):
+        # Keep the independent closed forms separate from the sequential update.
+        lo, hi, eps = F(1, 19), F(1, 15), F(1, 10**12)
+        priors = {F(i, 120) for i in range(121)} | {F(1, 17)}
+        priors.update(p + d for p in (lo, hi) for d in (-eps, 0, eps))
+        for p in sorted(priors):
+            with self.subTest(prior=p):
+                rows = policy_report(self.ref, p, (F(3, 4), F(1, 4)))["actions"]
+                fixed = 3 * (15*p - 1) / (10 * (1 + 5*p))
+                chosen = (19*p - 1) * (11*p + 3) / (10 * (1 + 17*p) * (1 + p))
+                self.assertEqual(fixed == 0, p == hi)
+                self.assertEqual(chosen == 0, p == lo)
+                self.assertEqual(fixed * chosen < 0, lo < p < hi)
+                for route, gap in (("set", fixed), ("observed", chosen)):
+                    left, right = (row[route] for row in rows)
+                    self.assertEqual(
+                        F(left["predicted_state_0"]) - F(right["predicted_state_0"]), gap
+                    )
+                    for y in range(3):
+                        delta = F(left["state_0_by_reading"][y]) - F(right["state_0_by_reading"][y])
+                        self.assertEqual(delta == 0, gap == 0)
+                        self.assertEqual(delta > 0, gap > 0)
+
     def test_complete_path_sums(self):
         A, B = (rational(self.ref[k]) for k in ("A", "B"))
         grid = [F(0), F(1, 15), F(1, 4), F(1, 2), F(1)]
