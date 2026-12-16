@@ -4,6 +4,10 @@ Select a Generalized Notation Notation model by stable ID, export the original M
 
 [Run a local check](#run-from-a-source-checkout) · [Follow the noisy observation](docs/tutorials/select-a-model.md) · [Read the data contract](docs/reference/catalog.md)
 
+## Version 2026.12.16
+
+Try `uv run --locked gnn-models controlled reports` to compare observation partitions and the decisions they permit. The [report reference](docs/reference/reports.md) describes the assumptions behind the bounds. Keep the case ID, source digest and record digest together when reusing a result.
+
 ## Install a release
 
 Use Python 3.14 or 3.15 on Linux and an authenticated GitHub CLI with access
