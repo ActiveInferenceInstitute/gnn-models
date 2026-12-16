@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which readings can share a report? · GNN models</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#161615;--red:#ae2118;--rule:#d7d6d3;--muted:#575654}
+body{margin:auto;max-width:1030px;padding:30px 4%;color:var(--ink);background:#fff;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,form,.pair,.top{display:flex;gap:22px;align-items:center;justify-content:space-between}
+header{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;border-bottom:2px solid;padding-bottom:10px}
+header span:first-child,.loss{color:var(--red)}
+h1{font:normal clamp(34px,4.7vw,55px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:26px 0 13px}
+h2,h3,p{margin:0 0 12px}
+h2{font-size:21px;letter-spacing:-.025em}
+h3{font-size:18px;margin:0}
+p{max-width:80ch;color:var(--muted)}
+form{margin:22px 0 29px;padding:16px 0;border-block:1px solid var(--rule);align-items:end;flex-wrap:wrap;gap:14px}
+label{flex:1 1 154px;font-weight:600;font-size:14px}
+label:last-of-type{flex-grow:1.5}
+button,select{background:white;border:1px solid #aaa;border-radius:4px;font:inherit;font-size:16px;font-weight:400;color:inherit;padding:8px;min-height:44px}
+button{cursor:pointer;padding-inline:18px;border-color:var(--ink)}
+select{display:block;width:100%;margin-top:6px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+button:hover{background:var(--ink);color:white}
+.pair{align-items:stretch;gap:5%}
+article{flex:1;min-width:0;border-top:2px solid var(--ink);padding-top:14px}
+.top{gap:5px}
+strong{font-size:20px}
+.bar{display:flex;height:15px;background:#eee;margin:12px 0}
+.fine{background:var(--ink)}
+.extra{background:var(--red)}
+.scale,.key,small{font-size:14px;color:var(--muted)}
+.key{display:flex;gap:15px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.key span:before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--ink)}
+.key span+span:before{background:var(--red)}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}
+td,th{padding:8px 4px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:14px}
+td:last-child,th:last-child{text-align:right}
+article p{font-size:15px;margin-top:12px;color:var(--ink)}
+aside{margin-top:26px;padding:16px 0;border-block:1px solid var(--rule)}
+aside p:last-child{margin-bottom:0}
+details{margin:20px auto;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+code{font-size:14px}
+@media(max-width:680px){.pair{display:block}article+article{margin-top:26px}body{padding:20px 5%}label{flex-basis:130px}.key{gap:8px}header{font-size:10px}}
+@media print{button{display:none}.bar{print-color-adjust:exact}}
+</style>
+<header><span>GNN models</span><span>Controlled meter &nbsp; / &nbsp; 01</span></header>
+<main>
+<h1>Which readings can share a report?</h1>
+<p>Observe a zero, apply a control, then use the next meter reading to predict the new state. A mistake costs one. A correct answer costs zero. You can also pay to defer.</p>
+<form>
+<label>Prior for state 0<select id="prior"></select></label>
+<label>Cost to defer<select id="cost"></select></label>
+<label>Readings to combine<select id="group"></select></label>
+<button type="reset">Reset</button>
+</form>
+<noscript>Enable JavaScript to explore the stored results, or run gnn-models controlled reports.</noscript>
+<h2>Expected loss after grouping</h2>
+<div class="key"><span>Full reading</span><span>Added loss</span> Both bars run from 0 to ½.</div>
+<div id="results" aria-live="polite" aria-atomic="true"></div>
+<aside>
+<h2>Why a shared decision matters</h2>
+<p>A report keeps the same risk if its readings have at least one best decision in common. Each row compares the best choices for the individual readings with the choice after grouping. “Or” marks a tie.</p>
+<p>Try combining 0 and 1 at the default settings. Then set the prior to 1/15, where both controls predict the same state distribution. Set the cost to zero to see what free deferral changes.</p>
+</aside>
+<details><summary>Exact inputs and scope</summary>
+<p>These are exact model calculations of terminal classification loss. The control is imposed. Its cost and free energy are outside this comparison. The three code positions correspond to readings 0, 1, 2. Equal digits in the code indicate the same report. Only bar lengths use decimal approximations.</p>
+<code id="command"></code>
+<p id="source"></p></details>
+</main>
+<script type="application/json" id="model"><!--model-data--></script>
+<script>
+const get=id=>document.getElementById(id);
+const data=JSON.parse(get("model").textContent);
+const codes={"012":"None","001":"0 and 1","010":"0 and 2","011":"1 and 2","000":"All three"};
+function options(id,items,initial){
+  for(const item of items){
+    const label=id==="group"?codes[item]+" · "+item:item;
+    get(id).add(new Option(label,item,item===initial,item===initial));
+  }
+}
+options("prior",data.priors,"1/4");
+options("cost",data.costs,"1/4");
+options("group",Object.keys(data.cases[0].controls[0].partitions),"001");
+function node(tag,text,cls){
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  if(cls)el.className=cls;
+  return el;
+}
+function segment(cls,value){
+  const [n,d=1]=value.split("/").map(Number);
+  const mark=node("span",undefined,cls);
+  mark.style.width=200*n/d+"%";
+  return mark;
+}
+const choices=ids=>ids.map(id=>["State 0","State 1","Defer"][id]).join(" or ");
+function panel(control,code){
+  const result=control.partitions[code];
+  const card=node("article");
+  const top=node("div",undefined,"top");
+  top.append(node("h3","Control "+control.control),node("strong","+"+result.excess,result.excess==="0"?"":"loss"));
+  const bar=node("div",undefined,"bar");
+  bar.setAttribute("aria-hidden","true");
+  bar.append(segment("fine",result.fine_risk),segment("extra",result.excess));
+  card.append(top,bar,node("div","Full "+result.fine_risk+"  →  Grouped "+result.coarse_risk,"scale"));
+  const table=node("table");
+  table.setAttribute("aria-label","Best decisions for control "+control.control);
+  const head=table.createTHead().insertRow();
+  for(const title of ["Reading","Full","Grouped"]){
+    const cell=node("th",title);
+    cell.scope="col";
+    head.append(cell);
+  }
+  const body=table.createTBody();
+  const notes=[];
+  for(const report of result.reports){
+    for(const reading of report.incoming){
+      const row=body.insertRow();
+      row.insertCell().textContent=reading;
+      row.insertCell().textContent=choices(result.fine_optimal[reading]);
+      row.insertCell().textContent=choices(report.optimal);
+    }
+    if(report.incoming.length>1){
+      const readings=report.incoming.join(", ");
+      notes.push(report.common.length
+        ? "Readings "+readings+" share a best decision ("+choices(report.common)+")."
+        : "Readings "+readings+" have no best decision in common. Grouping them adds "+report.excess+" expected loss.");
+    }
+  }
+  card.append(table,node("p",notes.join(" ")||"Each reading keeps its own decision."));
+  card.append(node("small","Predicted probability of state 0 before the second reading is "+control.predicted_state_0+"."));
+  return card;
+}
+function update(){
+  const p=get("prior").value,c=get("cost").value,code=get("group").value;
+  const item=data.cases.find(row=>row.prior_state_0===p&&row.defer_cost===c);
+  const pair=node("div",undefined,"pair");
+  pair.append(...item.controls.map(control=>panel(control,code)));
+  get("results").replaceChildren(pair);
+  get("command").textContent="gnn-models controlled reports --prior "+p+" --defer-cost "+c;
+  get("source").textContent="Source "+item.source_sha256+" · Record "+item.record_sha256+" · Reader "+item.reader_revision;
+}
+const form=document.querySelector("form");
+form.addEventListener("change",update);
+form.addEventListener("reset",()=>setTimeout(update,0));
+update();
+</script>
+</html>
