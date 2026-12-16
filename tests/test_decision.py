@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 import unittest
-from decimal import localcontext
+from decimal import MIN_EMIN, Decimal, localcontext
 from fractions import Fraction as F
 from itertools import product
 from pathlib import Path
@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 
 from gnn_models.catalog import CatalogError
 from gnn_models.controlled import ControlledReference, compare_actions, rational
-from gnn_models.decision import decision
+from gnn_models.decision import decision, preference_report
 
 
 def energy(likelihood, r, logits):
@@ -107,6 +107,187 @@ class DecisionTests(unittest.TestCase):
             self.assertGreater(F(report["forecast_tv"]), 0)
             self.assertEqual(report["decision_status"], "separated")
             self.assertEqual(report["preferred_action"], int(sign > 0))
+
+    def test_shared_preferences_reverse_the_action_at_the_predicted_crossing(self):
+        ref = ControlledReference().verify()
+        prior = F(1, 4)
+        base = decision(ref, prior)
+        A = rational(ref["A"])
+        # At this prior the law difference is positive on outcomes 0 and 1,
+        # negative on 2. On logits (t, t, 0), the gap has slope -TV.
+        t_star = F(base["gap_0_minus_1"]) / F(base["forecast_tv"])
+        for step, preferred in [(-F(1, 1000), 1), (F(1, 1000), 0)]:
+            with self.subTest(step=step):
+                t = t_star + step
+                report = preference_report(ref, prior, logits=(t, t, 0))
+                self.assertEqual(report["decision_status"], "separated")
+                self.assertEqual(report["preferred_action"], preferred)
+                gap = Decimal(report["gap_0_minus_1"])
+                identity = Decimal(report["gap_from_neutral_0_minus_1"])
+                self.assertAlmostEqual(gap, identity, delta=Decimal("1e-55"))
+                self.assertAlmostEqual(float(gap), float(-step * F(11, 50)), places=15)
+                for action, neutral in zip(report["actions"], base["actions"], strict=True):
+                    self.assertEqual(action["outcomes"], neutral["outcomes"])
+                    r = F(action["state_0"])
+                    ambiguity = -sum(
+                        float(row[s] * p) * math.log(row[s])
+                        for row in A
+                        for s, p in enumerate((r, 1 - r))
+                    )
+                    expected = energy(A, r, [float(t), float(t), 0])
+                    self.assertAlmostEqual(float(action["ambiguity"]), ambiguity, places=14)
+                    self.assertAlmostEqual(float(action["risk"]), expected - ambiguity, places=14)
+                    self.assertAlmostEqual(float(action["efe"]), expected, places=14)
+
+    def test_outcome_weights_are_normalized_and_match_the_log_odds_crossing(self):
+        ref = ControlledReference().verify()
+        for weights, preferred in [((11, 11, 10), 1), ((6, 6, 5), 0)]:
+            with self.subTest(weights=weights):
+                report = preference_report(ref, F(1, 4), weights=weights)
+                self.assertEqual(
+                    list(map(F, report["outcome_preferences"])),
+                    [F(weight, sum(weights)) for weight in weights],
+                )
+                self.assertEqual(report["preferred_action"], preferred)
+                expected_correction = (11 / 50) * math.log(weights[0] / weights[-1])
+                self.assertAlmostEqual(
+                    float(report["expected_log_preference_difference_0_minus_1"]),
+                    expected_correction,
+                    places=14,
+                )
+                self.assertAlmostEqual(
+                    Decimal(report["gap_0_minus_1"]),
+                    Decimal(report["gap_from_neutral_0_minus_1"]),
+                    delta=Decimal("1e-55"),
+                )
+
+    def test_uniform_preferences_match_neutral_costs_and_actions(self):
+        ref = ControlledReference().verify()
+        for prior in (F(1, 4), F(1, 15), F(1, 15) + F(1, 10**60)):
+            with self.subTest(prior=prior):
+                base = decision(ref, prior)
+                report = preference_report(ref, prior, weights=(2, 2, 2))
+                self.assertEqual(report, preference_report(ref, prior, logits=(-3, -3, -3)))
+                self.assertEqual(report["schema"], "gnn-controlled-preference-comparison/v1")
+                self.assertEqual(report["outcome_preferences"], ["1/3"] * 3)
+                for key in (
+                    "source_sha256", "record_sha256", "reader_revision", "forecast_tv",
+                    "gap_0_minus_1", "preferred_action", "decision_status",
+                ):
+                    self.assertEqual(report[key], base[key])
+                self.assertEqual(
+                    [action["efe"] for action in report["actions"]],
+                    [action["efe"] for action in base["actions"]],
+                )
+
+    def test_common_logit_shift_preserves_even_very_small_positive_support(self):
+        ref = ControlledReference().verify()
+        prior = F(1, 4)
+        logits = (F(1, 10), F(1, 7), -1000)
+        report = preference_report(ref, prior, logits=logits)
+        with localcontext() as context:
+            context.prec = 4
+            shifted = preference_report(ref, prior, logits=tuple(t + 10**80 for t in logits))
+        self.assertEqual(report, shifted)
+        preferences = list(map(Decimal, report["outcome_preferences"]))
+        self.assertTrue(all(p > 0 for p in preferences))
+        self.assertAlmostEqual(sum(preferences), Decimal(1))
+
+    def test_exact_logit_shifts_beyond_the_integer_string_limit(self):
+        self.addCleanup(sys.set_int_max_str_digits, sys.get_int_max_str_digits())
+        sys.set_int_max_str_digits(4300)
+        ref = ControlledReference().verify()
+        prior = F(1, 4)
+        shift = 10**4300
+        for logits in ((0, 0, 1), (0, F(1, 7), 1)):
+            with self.subTest(logits=logits):
+                unshifted = preference_report(ref, prior, logits=logits)
+                shifted = tuple(t + shift for t in logits)
+                self.assertEqual(preference_report(ref, prior, logits=shifted), unshifted)
+
+        common = "1" + "0" * 4300
+        self.assertEqual(
+            preference_report(ref, prior, logits=(common, common, "1" + "0" * 4299 + "1")),
+            preference_report(ref, prior, logits=("0", "0", "1")),
+        )
+
+    def test_tiny_positive_weights_keep_exact_probability_strings(self):
+        self.addCleanup(sys.set_int_max_str_digits, sys.get_int_max_str_digits())
+        sys.set_int_max_str_digits(4300)
+        ref = ControlledReference().verify()
+        report = preference_report(ref, F(1, 4), weights=("1e-4300", 1, 1))
+        denominator = "2" + "0" * 4299 + "1"
+        self.assertEqual(
+            report["outcome_preferences"],
+            [f"1/{denominator}"] + [f"{'1' + '0' * 4300}/{denominator}"] * 2,
+        )
+        self.assertTrue(all(Decimal(action["efe"]).is_finite() for action in report["actions"]))
+        self.assertEqual(report["preferred_action"], 1)
+        self.assertEqual(
+            preference_report(ref, F(1, 4), weights=report["outcome_preferences"]),
+            report,
+        )
+
+    @unittest.skipUnless(MIN_EMIN == 1 - 10**18, "requires the 64-bit Decimal exponent range")
+    def test_softmax_retains_the_smallest_positive_normalized_preference(self):
+        ref = ControlledReference().verify()
+        prior = F(1, 4)
+        logit = -2302585092994045861
+        report = preference_report(ref, prior, logits=(0, 0, logit))
+        self.assertEqual(
+            Decimal(report["outcome_preferences"][2]), Decimal("1E-1000000000000000077")
+        )
+        with self.assertRaisesRegex(CatalogError, "positive outcome support"):
+            preference_report(ref, prior, logits=(0, 0, logit - 1))
+
+    @unittest.skipUnless(MIN_EMIN == 1 - 10**18, "requires the 64-bit Decimal exponent range")
+    def test_softmax_resolves_exact_logits_straddling_the_zero_rounding_boundary(self):
+        ref = ControlledReference().verify()
+        prior = F(1, 4)
+        n = 10**18 + 77
+        ln10_below = F(
+            "2.302585092994045684017991454684364207601101488628772976033327900967572609677352480"
+        )
+        ln10_above = ln10_below + F(1, 10**81)
+        # The cutoff differs from -n*ln(10) by less than 10**-n in log space,
+        # much less than the distance from either logit to -n*ln(10).
+        report = preference_report(ref, prior, logits=(0, 0, str(-n * ln10_below)))
+        self.assertEqual(Decimal(report["outcome_preferences"][2]), Decimal(f"1e-{n}"))
+        with self.assertRaisesRegex(CatalogError, "positive outcome support"):
+            preference_report(ref, prior, logits=(0, 0, str(-n * ln10_above)))
+
+    def test_near_crossing_is_unresolved_but_identical_forecasts_are_exact(self):
+        ref = ControlledReference().verify()
+        prior = F(1, 4)
+        crossing = F(decision(ref, prior)["tie_span"])
+        for t in (crossing - F(1, 10**50), crossing, crossing + F(1, 10**50)):
+            with self.subTest(t=t):
+                report = preference_report(ref, prior, logits=(t, t, 0))
+                self.assertGreater(F(report["forecast_tv"]), 0)
+                self.assertEqual(report["decision_status"], "numerically_unresolved")
+                self.assertIsNone(report["preferred_action"])
+        report = preference_report(ref, F(1, 15), weights=(9, 2, 1))
+        self.assertEqual(report["decision_status"], "identical_forecasts")
+        self.assertIsNone(report["preferred_action"])
+        self.assertEqual(Decimal(report["gap_0_minus_1"]), 0)
+
+    def test_invalid_preferences_cannot_yield_a_finite_support_report(self):
+        ref = ControlledReference().verify()
+        for options, message in (
+            ({}, "either"),
+            ({"weights": (1, 1, 1), "logits": (0, 0, 0)}, "either"),
+            ({"weights": (1, 0, 2)}, "strictly positive"),
+            ({"weights": (1, -1, 2)}, "strictly positive"),
+            ({"weights": (1, 2)}, "three finite"),
+            ({"logits": (1, 2, "-Infinity")}, "three finite"),
+            ({"logits": (0, 1, 0.5)}, "three finite"),
+            ({"logits": (0, 1, Decimal("0.5"))}, "three finite"),
+            ({"logits": (0, 1, "1__0")}, "three finite"),
+            ({"logits": (0, 1, "1.0/2")}, "three finite"),
+            ({"logits": (0, 1, "1/0")}, "three finite"),
+        ):
+            with self.subTest(options=options), self.assertRaisesRegex(CatalogError, message):
+                preference_report(ref, F(1, 4), **options)
 
     def test_non_neutral_record_is_rejected_even_after_rehashing(self):
         with TemporaryDirectory() as root:
