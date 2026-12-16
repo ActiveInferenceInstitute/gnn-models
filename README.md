@@ -73,7 +73,8 @@ Run `uv run --locked gnn-models controlled reports` to classify the next
 state after an imposed control. With a deferral cost of 1/4, merging readings
 zero and one costs nothing under control zero and adds 3/400 expected loss
 under control one. [Compare all five partitions](docs/reference/reports.md)
-and [check the finite-action theorem](proofs/README.md#when-does-report-compression-preserve-the-decision).
+in the offline experiment with six priors and five deferral costs,
+or [check the finite-action theorem](proofs/README.md#when-does-report-compression-preserve-the-decision).
 
 ## Choose before the next observation
 
