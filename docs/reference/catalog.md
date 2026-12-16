@@ -209,3 +209,11 @@ bounds cannot distinguish strict contact from overlap, the result is
 `unresolved`. Only exact equality of the forecasts sets
 `three_way_tie_possible` in this meter. See the
 [comparison proofs and their assumptions](../../proofs/README.md#when-is-the-mixed-cost-strictly-lower).
+
+## Which readings can share a report?
+
+`gnn-models controlled reports --defer-cost 1/4` evaluates the terminal
+cost of classifying the next state after receiving a compressed observation.
+It enumerates all five partitions under both imposed controls. Read the
+[report guide](reports.md) for the loss table, exact examples, ties and
+the finite decision criterion.
