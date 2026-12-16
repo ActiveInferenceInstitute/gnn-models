@@ -44,6 +44,10 @@ hash manifest under `output/manuscript/`. Neither runs the catalog tests.
   state-independent policy and the sign reversal at prior 1/17.
   Recheck both ties and the [Lean proof](proofs/README.md) when changing
   the meter probabilities or default selection mechanism.
+- When changing [report decisions](docs/reference/reports.md), check the
+  [offline grid](tests/test_explorer.py) and inspect the page at phone and
+  desktop widths. Check the default 0 and 3/400 changes, the 1/15 tie,
+  free deferral, and reset. Keep generated pages under ignored `output/`.
 - For a figure, match the numerical labels and marks to the underlying
   records using the [plate checks](tests/test_plates.py). Preserve the
   distinction between a calculated expectation and an engine receipt.
