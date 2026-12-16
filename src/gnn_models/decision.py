@@ -1,9 +1,27 @@
-"""One-step decisions for the verified, neutral controlled meter."""
+"""One-step decisions and shared preference experiments for the controlled meter."""
 
-from decimal import Context, Decimal, localcontext
+import re
+from decimal import (
+    MAX_EMAX,
+    MAX_PREC,
+    MIN_EMIN,
+    ROUND_CEILING,
+    ROUND_FLOOR,
+    Context,
+    Decimal,
+    InvalidOperation,
+    localcontext,
+)
 from fractions import Fraction
 
+from .catalog import CatalogError
 from .controlled import forecast, outcome_law
+
+
+_PREFERENCE_STRING = re.compile(
+    r"([+-]?[0-9]+)\s*/\s*([0-9]+)"
+    r"|[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+)
 
 
 def _number(ratio):
@@ -100,3 +118,196 @@ def decision(data, prior):
                 ],
             )
         return report
+
+
+def _preference_fraction(value):
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, int) and not isinstance(value, bool):
+        return Fraction(value)
+    if isinstance(value, str):
+        text = value.strip()
+        match = _PREFERENCE_STRING.fullmatch(text)
+        if match:
+            numerator, denominator = match.groups()
+            # Decimal parses exact digits without Python's int-string conversion limit.
+            if denominator is not None:
+                return Fraction(int(Decimal(numerator)), int(Decimal(denominator)))
+            return Fraction(Decimal(text))
+    raise ValueError("Expected an integer, rational string or Fraction")
+
+
+def _preference_text(probability):
+    if isinstance(probability, Fraction):
+        # Exact integer-to-Decimal conversion avoids the integer string digit limit.
+        return f"{Decimal(probability.numerator)}/{Decimal(probability.denominator)}"
+    return str(probability)
+
+
+def _logit_preferences(centered, report):
+    # Estimate the input digit count from the reduced rationals, but only
+    # spend more than a small guard on cases that need refinement.
+    bits = max(
+        max(value.numerator.bit_length(), value.denominator.bit_length())
+        for value in centered
+    )
+    digits = (bits + 2) // 3  # 2**3 < 10
+    guard = min(32, max(8, digits - report.prec))
+    ratios = [(Decimal(v.numerator), Decimal(v.denominator)) for v in centered]
+    lower, upper = report.copy(), report.copy()
+    lower.rounding, upper.rounding = ROUND_FLOOR, ROUND_CEILING
+    zero, one = Decimal(0), Decimal(1)
+
+    while True:
+        lower.prec = upper.prec = min(MAX_PREC, report.prec + guard)
+        lower_total = upper_total = zero
+        lower_weights, upper_weights, upper_logits = [], [], []
+        for numerator, denominator in ratios:
+            if numerator:
+                lo = lower.divide(numerator, denominator)
+                hi = upper.divide(numerator, denominator)
+                exp_lo = lower.exp(lo)
+                exp_hi = exp_lo if lo == hi else upper.exp(hi)
+                # Decimal exp rounds to nearest, so step outward on both sides.
+                lo_weight = max(zero, lower.next_minus(exp_lo))
+                hi_weight = upper.next_plus(exp_hi)
+            else:
+                hi = zero
+                lo_weight = hi_weight = one
+            lower_weights.append(lo_weight)
+            upper_weights.append(hi_weight)
+            upper_logits.append(hi)
+            lower_total = lower.add(lower_total, lo_weight)
+            upper_total = upper.add(upper_total, hi_weight)
+
+        # Use the opposite bound on the normalizer. Rounding the two resulting
+        # bounds in the report context decides the rounding of the exact value.
+        preferences = tuple(
+            report.plus(upper.divide(weight, lower_total)) for weight in upper_weights
+        )
+        if not all(preferences):
+            raise CatalogError("Logit range is too large to retain positive outcome support")
+        if all(
+            rounded == report.plus(lower.divide(weight, upper_total))
+            for rounded, weight in zip(preferences, lower_weights, strict=True)
+        ):
+            log_total = upper.ln(upper_total)
+            log_preferences = [
+                report.plus(upper.subtract(value, log_total)) for value in upper_logits
+            ]
+            return preferences, log_preferences
+        if upper.prec == MAX_PREC:
+            raise CatalogError("Cannot resolve outcome preference rounding within Decimal precision limits")
+        guard *= 2
+
+
+def preference_report(data, prior, *, weights=None, logits=None):
+    """Compare both imposed actions using one positive outcome preference law."""
+    if (weights is None) == (logits is None):
+        raise CatalogError("Supply either outcome preference weights or logits")
+    values = weights if logits is None else logits
+    error = "Expected three finite rational preferences in outcome order"
+    if not isinstance(values, (list, tuple)) or len(values) != 3:
+        raise CatalogError(error)
+    try:
+        values = tuple(map(_preference_fraction, values))
+    except (InvalidOperation, ValueError, ZeroDivisionError) as exc:
+        raise CatalogError(error) from exc
+    if weights is not None and min(values) <= 0:
+        raise CatalogError("Outcome preference weights must be strictly positive")
+
+    A, posterior, _, predictions = forecast(data, prior)
+    states = [(p, 1 - p) for p in predictions]
+    outcomes = [outcome_law(A, state) for state in states]
+    difference = [p - q for p, q in zip(*outcomes, strict=True)]
+    tv = sum(map(abs, difference)) / 2
+    neutral = (Fraction(1, 3),) * 3
+    highest = max(values)
+    uniform = min(values) == highest
+    with localcontext(Context(prec=60, Emin=MIN_EMIN, Emax=MAX_EMAX)) as context:
+        context.prec += max(0, -_number(tv).adjusted()) if tv else 0
+        entropies = [_entropy(column) for column in zip(*A, strict=True)]
+        ambiguities = [
+            sum(_number(p) * h for p, h in zip(state, entropies, strict=True))
+            for state in states
+        ]
+        neutral_risks = [_kl(outcome, neutral) for outcome in outcomes]
+        neutral_costs = [r + h for r, h in zip(neutral_risks, ambiguities, strict=True)]
+        neutral_gap = neutral_costs[0] - neutral_costs[1]
+
+        if uniform:
+            preferences, risks, correction = neutral, neutral_risks, Decimal(0)
+        elif weights is not None:
+            total = sum(values)
+            preferences = tuple(value / total for value in values)
+            odds = tuple(value / highest for value in values)
+            # Bound the size of log odds using ln(10) < 3.
+            decades = -_number(min(odds)).adjusted()
+            context.prec += Decimal(3 * (decades + 1)).adjusted()
+            risks = [_kl(outcome, preferences) for outcome in outcomes]
+            # The common log normalizer cancels in the expectation difference.
+            correction = sum(
+                _number(delta) * _number(odds_i).ln()
+                for delta, odds_i in zip(difference, odds, strict=True)
+            )
+        else:
+            # Center before rounding to preserve shifts even for large exact logits.
+            centered = tuple(value - highest for value in values)
+            context.prec += max(0, _number(-min(centered)).adjusted())
+            preferences, log_preferences = _logit_preferences(centered, context)
+            risks = [
+                sum(
+                    _number(p) * (_number(p).ln() - log_p)
+                    for p, log_p in zip(outcome, log_preferences, strict=True)
+                )
+                for outcome in outcomes
+            ]
+            correction = _number(
+                sum(delta * value for delta, value in zip(difference, centered, strict=True))
+            )
+
+        costs = [r + h for r, h in zip(risks, ambiguities, strict=True)]
+        gap = costs[0] - costs[1]
+        identity_gap = neutral_gap - correction
+        tolerance = _number(tv) * Decimal("1e-45")
+        preferred = None
+        if not tv:
+            status = "identical_forecasts"
+        elif (
+            min(abs(gap), abs(identity_gap)) <= tolerance
+            or abs(gap - identity_gap) > tolerance
+        ):
+            status = "numerically_unresolved"
+        else:
+            status, preferred = "separated", int(gap > 0)
+        return {
+            "schema": "gnn-controlled-preference-comparison/v1",
+            "source_sha256": data["source_sha256"],
+            "record_sha256": data["record_sha256"],
+            "reader_revision": data["reader_revision"],
+            "units": "nats",
+            "observation": 0,
+            "prior_state_0": str(prior),
+            "posterior_state_0": str(posterior),
+            "outcome_preferences": list(map(_preference_text, preferences)),
+            "actions": [
+                {
+                    "action": i,
+                    "state_0": str(state[0]),
+                    "outcomes": list(map(str, outcome)),
+                    "risk": str(risk),
+                    "ambiguity": str(ambiguity),
+                    "efe": str(cost),
+                }
+                for i, (state, outcome, risk, ambiguity, cost) in enumerate(
+                    zip(states, outcomes, risks, ambiguities, costs, strict=True)
+                )
+            ],
+            "forecast_tv": str(tv),
+            "gap_0_minus_1": str(gap),
+            "neutral_gap_0_minus_1": str(neutral_gap),
+            "expected_log_preference_difference_0_minus_1": str(correction),
+            "gap_from_neutral_0_minus_1": str(identity_gap),
+            "decision_status": status,
+            "preferred_action": preferred,
+        }
