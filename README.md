@@ -67,6 +67,14 @@ defines the sign of the comparison and links to its derivation.
 
 [Contributing](https://github.com/ActiveInferenceInstitute/.github/blob/main/CONTRIBUTING.md) · [Security policy](https://github.com/ActiveInferenceInstitute/.github/blob/main/SECURITY.md)
 
+## Decide how much to report
+
+Run `uv run --locked gnn-models controlled reports` to classify the next
+state after an imposed control. With a deferral cost of 1/4, merging readings
+zero and one costs nothing under control zero and adds 3/400 expected loss
+under control one. [Compare all five partitions](docs/reference/reports.md)
+and [check the finite-action theorem](proofs/README.md#when-does-report-compression-preserve-the-decision).
+
 ## Choose before the next observation
 
 Run `uv run --locked gnn-models controlled decision` to compare expected
