@@ -8,6 +8,28 @@ uv run --locked gnn-models controlled reports
 uv run --locked gnn-models controlled reports --prior 1/15 --defer-cost 1/4
 ```
 
+## Explore the decisions offline
+
+From a source checkout, generate a single page and open it in a browser.
+
+```sh
+mkdir -p output
+uv run --locked python scripts/explore_reports.py > output/meter.html
+```
+
+The [generator](../../scripts/explore_reports.py) verifies the controlled
+model and stores the exact results for six priors and five deferral costs.
+Change one input at a time. The black bar measures risk with all readings
+available. The red extension measures the loss added by the selected
+grouping. Both controls use the same scale. A binary classifier can always
+ignore the report and choose the more probable state, so the best risk
+cannot exceed one half. The fractions beside the bars preserve small changes
+that can be narrower than a pixel.
+
+Inspect **Exact inputs and scope** to recover the command and model hashes.
+The browser selects among precomputed cases. For other rational inputs,
+use the command above with your own prior and deferral cost.
+
 ## Fix a control, then classify the next state
 
 Start with the [controlled meter](catalog.md#compare-the-actions-under-another-prior).
