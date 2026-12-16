@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gnn-models"
-version = "2026.12.12"
+version = "2026.12.16"
 description = "Source-bound reference models for Generalized Notation Notation"
 requires-python = ">=3.14"
 readme = "README.md"
