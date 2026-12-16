@@ -49,6 +49,34 @@ and composition is tracked in [FEP Formal #399](https://github.com/ActiveInferen
 [The numerical tests](../tests/test_mixture.py) sum joint paths and
 evaluate information and cost independently of the interval calculation.
 
+## When does report compression preserve the decision?
+
+[CommonAction.lean](CommonAction.lean) extends the
+[two-action setting](https://github.com/ActiveInferenceInstitute/fep_formal/pull/417)
+to any nonempty finite decision set. Let $J_{ya}$ be the loss for
+decision $a$ weighted by the probability of reading $y$. Let $G_{yz}$ be
+a nonnegative channel whose rows sum to one. Define the pooled risk
+table $B_{za}=\sum_y G_{yz}J_{ya}$ and choose any minimizing decision
+$b_z$ for each output. The increase in optimal risk is
+
+$$
+\sum_z \min_a B_{za} - \sum_y \min_a J_{ya}
+= \sum_{z,y}G_{yz}\left(J_{y b_z}-\min_a J_{ya}\right).
+$$
+
+Every term is nonnegative. Equality holds precisely when each output has
+at least one decision minimizing every incoming row with positive channel
+weight. An unused output admits any decision. A second recoding cannot
+reverse a strict increase in risk. The `two_steps` theorem proves that
+two stages preserve risk together exactly when each stage preserves it.
+
+Pairwise overlap is insufficient. Take three readings of probability 1/3
+and three decisions. Each reading excludes a different decision at unit
+loss and assigns zero loss to the other two. Each pair shares an optimum.
+Pooling all three raises the risk from zero to 1/3. The
+[tests](../tests/test_reports.py) include this example, stochastic
+splitting, unused outputs and the [meter calculation](../docs/reference/reports.md).
+
 ## Reproduce the checks
 
 Run `PYTHON=python3 ./run.sh check` from the repository root with
@@ -61,11 +89,12 @@ set `LEAN_PROJECT` to that project's absolute directory and run from
 the gnn-models root.
 
 ```sh
-for proof in "$PWD/proofs/Selection.lean" "$PWD/proofs/Mixture.lean"; do
+for proof in "$PWD/proofs/Selection.lean" "$PWD/proofs/Mixture.lean" "$PWD/proofs/CommonAction.lean"; do
     (cd "$LEAN_PROJECT" && lake env lean -DwarningAsError=true "$proof") || exit 1
 done
 ```
 
-The four dependency reports per file should contain only `propext`,
+The four dependency reports each for selection and mixture and the six
+for report compression should contain only `propext`,
 `Classical.choice` and `Quot.sound`. The optional proof has no effect
 on the Python package or its command output.

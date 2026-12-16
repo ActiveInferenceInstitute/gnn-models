@@ -9,6 +9,7 @@ from .controlled import ControlledReference, compare_actions
 from .decision import decision
 from .mixture import mixture_report
 from .policy import policy_report
+from .reports import report_decisions
 
 
 def main(argv=None):
@@ -19,30 +20,39 @@ def main(argv=None):
         sub.add_parser(name).add_argument("id")
     sub.add_parser("verify").add_argument("id", nargs="?")
     controlled = sub.add_parser("controlled", help="export or verify the controlled reference case")
-    controlled.add_argument("asset", choices=["source", "record", "reference", "verify", "compare", "decision", "mixture", "policy"])
-    controlled.add_argument("--prior", help="prior probability of state 0 for compare, decision, mixture or policy, e.g. 1/15")
+    controlled.add_argument("asset", choices=["source", "record", "reference", "verify", "compare", "decision", "mixture", "policy", "reports"])
+    controlled.add_argument("--prior", help="prior probability of state 0 for compare, decision, mixture, policy or reports, e.g. 1/15")
     controlled.add_argument(
         "--action-zero", nargs=2, metavar=("STATE0", "STATE1"),
         help="policy probabilities of action zero given each state (default 3/4 1/4)",
     )
     controlled.add_argument("--weight", help="mixture probability of action zero (default 1/2)")
     controlled.add_argument("--span", help="mixture logit range budget in nats (default 1)")
+    controlled.add_argument("--defer-cost", help="cost of deferring a final classification in reports (default 1/4)")
     args = parser.parse_args(argv)
     try:
         if args.command == "controlled":
             reference = ControlledReference()
             data = reference.verify()
+            if args.defer_cost is not None and args.asset != "reports":
+                parser.error("--defer-cost applies only to controlled reports")
             if args.action_zero is not None and args.asset != "policy":
                 parser.error("--action-zero applies only to controlled policy")
             if (args.weight is not None or args.span is not None) and args.asset != "mixture":
                 parser.error("--weight and --span apply only to controlled mixture")
-            if args.asset in ("compare", "decision", "mixture", "policy"):
+            if args.asset in ("compare", "decision", "mixture", "policy", "reports"):
                 try:
                     value = args.prior if args.prior is not None else data["D"][0]
                     prior = Fraction(value)
                 except (ValueError, ZeroDivisionError) as exc:
                     raise ValueError("expected a rational prior in [0, 1]") from exc
-                if args.asset == "policy":
+                if args.asset == "reports":
+                    try:
+                        cost = Fraction(args.defer_cost if args.defer_cost is not None else "1/4")
+                    except (ValueError, ZeroDivisionError) as exc:
+                        raise ValueError("expected a rational deferral cost in [0, 1]") from exc
+                    report = report_decisions(data, prior, cost)
+                elif args.asset == "policy":
                     try:
                         selection = tuple(map(Fraction, args.action_zero or ("3/4", "1/4")))
                     except (ValueError, ZeroDivisionError) as exc:
@@ -62,7 +72,7 @@ def main(argv=None):
                 print(json.dumps(report, indent=2, allow_nan=False))
                 return 0
             if args.prior is not None:
-                parser.error("--prior applies only to controlled compare, decision, mixture or policy")
+                parser.error("--prior applies only to controlled compare, decision, mixture, policy or reports")
             if args.asset == "verify":
                 print("Controlled reference matches the source, record and rational posteriors.")
             else:
