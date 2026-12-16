@@ -87,6 +87,57 @@ This comparison uses the one-step, neutral-preference convention of this
 meter. The two policy weights and the uniform trial are declared examples.
 They are independent of any external inference engine.
 
+### What if the two actions share a nonuniform preference?
+
+Use the Python `preference_report` experiment to assign one preference
+distribution to readings zero, one and two. Supply three strictly positive
+weights (normalized to sum to one) or three finite logits (normalized by
+softmax). Use integers, `Fraction` values, or strings containing an
+integer, a finite decimal (optionally with an `e` exponent), or an `n/d`
+fraction with a positive integer denominator. Zero support is outside this
+finite-log calculation. Neither the original decision command nor the
+verified model record changes.
+
+```python
+from fractions import Fraction
+from gnn_models.controlled import ControlledReference
+from gnn_models.decision import preference_report
+
+reference = ControlledReference().verify()
+prior = Fraction(1, 4)
+for t in ("1/10", "3/20"):
+    report = preference_report(reference, prior, logits=(t, t, 0))
+    print(report["preferred_action"])  # 1, then 0
+```
+
+The `gnn-controlled-preference-comparison/v1` report identifies the same
+verified inputs. For each action $i$, it reports outcome risk
+$D_{KL}(P_i\Vert C)$ and expected ambiguity
+$\mathbb{E}_{Q_i}[H(P(O\mid S))]$, where $Q_i$ is the predicted state law,
+$P_i$ the predicted reading law and $C$ the shared preference. Their sum
+is `efe`. All costs and gaps are decimal strings in nats. The normalized
+`outcome_preferences` give exact numerator/denominator strings for weights,
+even for very small positive probabilities, and decimal approximations for
+nonuniform logits. The exact weight strings can be reused as inputs even
+when they exceed Python's integer-string conversion limit. Logit
+probabilities are rounded after normalization, using extra working
+precision when needed to decide which way to round. A logit range that
+causes any reported probability to round to zero is rejected.
+
+The direct `gap_0_minus_1` is compared with `gap_from_neutral_0_minus_1`,
+computed separately as the neutral gap minus
+$\sum_o (P_0(o)-P_1(o))\log C(o)$. The log normalizer drops out of this sum,
+so adding the same constant to every logit leaves the result unchanged.
+At the default prior, logits $(t,t,0)$ reduce the neutral gap by
+$t\,(11/50)$: the crossing is the neutral gap divided by $11/50$, about
+0.115901 nats. Uniform preferences recover the neutral costs and ranking.
+
+At prior 1/15 the laws are identical and there is no preferred action.
+For distinct forecasts, a gap within $10^{-45}$ times the forecast total
+variation of zero, or disagreement between the two gap calculations by
+more than this tolerance, is `numerically_unresolved`. Neither case selects
+an action.
+
 ## Was the action chosen or set externally?
 
 ```sh
