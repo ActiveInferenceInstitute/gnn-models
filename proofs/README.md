@@ -77,6 +77,79 @@ Pooling all three raises the risk from zero to 1/3. The
 [tests](../tests/test_reports.py) include this example, stochastic
 splitting, unused outputs and the [meter calculation](../docs/reference/reports.md).
 
+## How large must the loss be?
+
+[FiniteReports.v](FiniteReports.v) gives an independent constructive Coq
+proof for nonnegative rational tables. It computes a minimizing action by
+searching an explicit nonempty list. Use one entry per reading, output and
+action. Write each joint loss as an integer $J_{ya}$ divided by the
+same positive unit count $L$. Write each channel probability as
+$G_{yz}/D$, where the nonnegative integer counts in each row sum to
+the same positive $D$. The integer statement itself also permits zero
+row sums, which have no probability interpretation.
+
+Let $R$ be the sum of the row minima in the integer loss table and
+$B$ the corresponding minimum sum after pooling with the **counts**.
+The exact additional expected loss is
+$(B - D R)/(L D)$. The theorem `loss_and_equality` proves
+$D R \le B$ and characterizes equality by the same common-decision
+test as the Lean proof. No conversion between the two kernels is assumed.
+
+The `obstruction` theorem gives a quantitative certificate. Fix a single
+output $z$. Suppose that for **every** candidate decision $a$
+there is at least one incoming reading $y$ satisfying
+
+$$
+G_{yz} (J_{ya} - \min_b J_{yb}) \geq k .
+$$
+
+Then the overall increase is at least $k/(L D)$. Different decisions
+can have different witnesses. Only the witness for the selected decision
+is charged. Summing the penalties of all the alternatives would overstate
+the guarantee. The certificate is sufficient, and can be conservative when
+the excess is spread across several readings.
+
+### A sharp certificate for the meter
+
+Under control one, merging readings 0 and 1 gives the following witnesses
+in units of 1/1200. The channel is deterministic, so $D=1$.
+
+| Decision after grouping | Witness reading | Cost on that row | Best on that row | Excess |
+|---|---:|---:|---:|---:|
+| State 0 | 1 | 152 | 71 | 81 |
+| State 1 | 1 | 132 | 71 | 61 |
+| Defer | 0 | 85 | 76 | 9 |
+
+The weakest of these three witnesses gives 9 units. The computed risk
+rises from 191 to 200 units, attaining the bound exactly. Under control
+zero the same grouping preserves all 174 units. See the
+[decision experiment](../docs/reference/reports.md#explore-the-decisions-offline).
+
+### Replay the independent proof and model checks
+
+From the repository root with CPython 3.14 or later, generate a single
+Coq file. The [generator](../scripts/check_reports.py) reads the verified
+meter, clears the denominators without rounding and appends two matrix
+equalities and ten comparisons for the five partitions under each control.
+
+```sh
+mkdir -p output
+PYTHONPATH=src python3 scripts/check_reports.py > output/Check.v
+node --stack-size=4608 node_modules/.bin/jscoq run -l output/Check.v
+```
+
+This example assumes that an optional jsCoq 0.17.1 installation is
+available at the indicated path. Point Node at its actual location if
+installed elsewhere. The larger stack accommodates reductions on unary
+natural numbers. Require a successful exit and 19 occurrences of
+`Closed under the global context`. Seven come from the standalone proof
+and twelve from the generated examples. Running the catalog tests alone
+checks the input generation. Kernel checking is a separate step.
+
+The proof validates integer arithmetic and the supplied model examples.
+It does not verify the Python interpreter, sensor calibration or the
+reader's interpretation of arbitrary GNN files.
+
 ## Reproduce the checks
 
 Run `PYTHON=python3 ./run.sh check` from the repository root with

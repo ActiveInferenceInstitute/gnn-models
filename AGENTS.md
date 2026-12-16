@@ -47,7 +47,10 @@ hash manifest under `output/manuscript/`. Neither runs the catalog tests.
 - When changing [report decisions](docs/reference/reports.md), check the
   [offline grid](tests/test_explorer.py) and inspect the page at phone and
   desktop widths. Check the default 0 and 3/400 changes, the 1/15 tie,
-  free deferral, and reset. Keep generated pages under ignored `output/`.
+  free deferral, and reset. Regenerate the [Coq inputs](scripts/check_reports.py)
+  and [check the integer certificates](proofs/README.md#replay-the-independent-proof-and-model-checks)
+  after any change to the joint loss tables or groupings.
+  Keep generated pages under ignored `output/`.
 - For a figure, match the numerical labels and marks to the underlying
   records using the [plate checks](tests/test_plates.py). Preserve the
   distinction between a calculated expectation and an engine receipt.
