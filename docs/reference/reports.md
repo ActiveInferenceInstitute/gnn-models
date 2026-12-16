@@ -91,3 +91,12 @@ or fraction tables with rows summing to one in the recoding channel.
 [Independent tests](../../tests/test_reports.py) enumerate hidden paths
 and complete decision rules. The theorem assumes the supplied joint loss
 table. It does not verify the parser or the Python implementation.
+
+## How much loss can one report certify?
+
+For control one and code `001`, every available decision loses at least
+9/1200 on at least one of the two incoming readings. The
+[finite Coq proof and witnesses](../../proofs/README.md#how-large-must-the-loss-be)
+show why this is a lower bound for the whole experiment. Here the measured
+difference of 3/400 attains that bound. The same proof checks all five
+groupings against the default rational tables when run with the generator.
