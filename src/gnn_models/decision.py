@@ -9,7 +9,6 @@ from decimal import (
     ROUND_FLOOR,
     Context,
     Decimal,
-    InvalidOperation,
     localcontext,
 )
 from fractions import Fraction
@@ -18,10 +17,17 @@ from .catalog import CatalogError
 from .controlled import forecast, outcome_law
 
 
-_PREFERENCE_STRING = re.compile(
-    r"([+-]?[0-9]+)\s*/\s*([0-9]+)"
-    r"|[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
-)
+def _rational_pattern(digits):
+    return re.compile(
+        rf"([+-]?{digits})\s*/\s*({digits})"
+        rf"|([+-]?(?:{digits}(?:\.(?:{digits})?)?|\.(?:{digits})))(?:[eE]([+-]?{digits}))?"
+    )
+
+
+_PREFERENCE_STRING = _rational_pattern(r"[0-9]+")
+# Match the prior syntax of Fraction, including digit separators and Unicode digits.
+_PRIOR_STRING = _rational_pattern(r"\d(?:_?\d)*")
+_MAX_EXPONENT_PADDING = 10_000
 
 
 def _number(ratio):
@@ -120,21 +126,52 @@ def decision(data, prior):
         return report
 
 
-def _preference_fraction(value):
+def _rational_argument(text, pattern, error):
+    match = pattern.fullmatch(text.strip())
+    if match is None:
+        raise CatalogError(error)
+    numerator, denominator, significand, exponent = match.groups()
+    if denominator is not None:
+        # Decimal parses exact written digits without the int-string limit.
+        divisor = int(Decimal(denominator))
+        if not divisor:
+            raise CatalogError(error)
+        return Fraction(int(Decimal(numerator)), divisor)
+    value = Decimal(significand)
+    if not value or exponent is None:
+        return Fraction(value)
+    # Count only how far the exponent moves the point beyond written digits.
+    # Parse the exponent itself as Decimal and compare before any expansion.
+    whole, _, fractional = significand.lstrip("+-").partition(".")
+    left = len(whole) - whole.count("_")
+    right = len(fractional) - fractional.count("_")
+    shift = Decimal(exponent)
+    if not -left - _MAX_EXPONENT_PADDING <= shift <= right + _MAX_EXPONENT_PADDING:
+        raise CatalogError(
+            f"Decimal exponent would add more than {_MAX_EXPONENT_PADDING} unwritten zero places"
+        )
+    return Fraction(Decimal(f"{significand}e{int(shift)}"))
+
+
+def _preference_prior(text):
+    return _rational_argument(text, _PRIOR_STRING, "expected a rational prior in [0, 1]")
+
+
+def _preference_fraction(value, error):
     if isinstance(value, Fraction):
         return value
     if isinstance(value, int) and not isinstance(value, bool):
         return Fraction(value)
     if isinstance(value, str):
-        text = value.strip()
-        match = _PREFERENCE_STRING.fullmatch(text)
-        if match:
-            numerator, denominator = match.groups()
-            # Decimal parses exact digits without Python's int-string conversion limit.
-            if denominator is not None:
-                return Fraction(int(Decimal(numerator)), int(Decimal(denominator)))
-            return Fraction(Decimal(text))
-    raise ValueError("Expected an integer, rational string or Fraction")
+        return _rational_argument(value, _PREFERENCE_STRING, error)
+    raise CatalogError(error)
+
+
+def _rational_text(value):
+    # Match Fraction's spelling without the int-string limit on large priors.
+    if value.denominator == 1:
+        return str(Decimal(value.numerator))
+    return _preference_text(value)
 
 
 def _preference_text(probability):
@@ -209,10 +246,7 @@ def preference_report(data, prior, *, weights=None, logits=None):
     error = "Expected three finite rational preferences in outcome order"
     if not isinstance(values, (list, tuple)) or len(values) != 3:
         raise CatalogError(error)
-    try:
-        values = tuple(map(_preference_fraction, values))
-    except (InvalidOperation, ValueError, ZeroDivisionError) as exc:
-        raise CatalogError(error) from exc
+    values = tuple(_preference_fraction(value, error) for value in values)
     if weights is not None and min(values) <= 0:
         raise CatalogError("Outcome preference weights must be strictly positive")
 
@@ -287,14 +321,14 @@ def preference_report(data, prior, *, weights=None, logits=None):
             "reader_revision": data["reader_revision"],
             "units": "nats",
             "observation": 0,
-            "prior_state_0": str(prior),
-            "posterior_state_0": str(posterior),
+            "prior_state_0": _rational_text(prior),
+            "posterior_state_0": _rational_text(posterior),
             "outcome_preferences": list(map(_preference_text, preferences)),
             "actions": [
                 {
                     "action": i,
-                    "state_0": str(state[0]),
-                    "outcomes": list(map(str, outcome)),
+                    "state_0": _rational_text(state[0]),
+                    "outcomes": list(map(_rational_text, outcome)),
                     "risk": str(risk),
                     "ambiguity": str(ambiguity),
                     "efe": str(cost),
@@ -303,7 +337,7 @@ def preference_report(data, prior, *, weights=None, logits=None):
                     zip(states, outcomes, risks, ambiguities, costs, strict=True)
                 )
             ],
-            "forecast_tv": str(tv),
+            "forecast_tv": _rational_text(tv),
             "gap_0_minus_1": str(gap),
             "neutral_gap_0_minus_1": str(neutral_gap),
             "expected_log_preference_difference_0_minus_1": str(correction),

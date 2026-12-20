@@ -89,14 +89,39 @@ They are independent of any external inference engine.
 
 ### What if the two actions share a nonuniform preference?
 
-Use the Python `preference_report` experiment to assign one preference
-distribution to readings zero, one and two. Supply three strictly positive
-weights (normalized to sum to one) or three finite logits (normalized by
-softmax). Use integers, `Fraction` values, or strings containing an
-integer, a finite decimal (optionally with an `e` exponent), or an `n/d`
-fraction with a positive integer denominator. Zero support is outside this
-finite-log calculation. Neither the original decision command nor the
-verified model record changes.
+Use `gnn-models controlled preference` to assign one preference distribution
+to readings zero, one and two, in that order. Supply exactly one of
+`--weights W0 W1 W2` (three strictly positive, dimensionless weights,
+normalized to sum to one) or `--logits L0 L1 L2` (three finite logits in
+nats, normalized by softmax). These options apply only to `controlled
+preference`. Values may be integers, finite decimals (optionally with an
+`e` exponent), or `n/d` fractions with a positive integer denominator.
+Negative logits can be passed directly. As with `controlled decision`,
+`--prior` refers to state zero before the first reading and defaults to 1/4.
+For these options, a nonzero decimal in exponent notation may move the
+decimal point at most 10,000 places beyond either end of the written digits.
+This input limit prevents a short argument from expanding into a huge integer.
+It does not limit written integer or fraction digits, and zero significands
+need no expansion. The same rule applies to preference strings in Python.
+It is separate from the requirement for positive outcome support. Neither
+the neutral decision command nor the verified model record changes.
+
+```sh
+gnn-models controlled preference --weights 1 1 1
+gnn-models controlled preference --logits 1/10 1/10 0
+gnn-models controlled preference --logits 3/20 3/20 0
+gnn-models controlled preference --logits -17/20 -17/20 -1
+gnn-models controlled preference --prior 1/15 --weights 6 6 5
+```
+
+The first command reproduces the neutral costs and favors action one.
+The next two show the preference crossing: `1/10` still favors action one,
+while `3/20` favors action zero. The negative logits in the fourth command
+give exactly the same report as the third. The final example ties because
+the forecasts coincide at prior 1/15.
+
+The same calculation is available as `preference_report` in Python, where
+inputs can be integers, `Fraction` values, or strings:
 
 ```python
 from fractions import Fraction
