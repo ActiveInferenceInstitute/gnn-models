@@ -33,11 +33,129 @@ def energy(likelihood, r, logits):
 
 
 class DecisionTests(unittest.TestCase):
-    def run_report(self, *args):
+    def run_report(self, *args, asset="decision"):
         raw = subprocess.check_output(
-            [sys.executable, "-m", "gnn_models", "controlled", "decision", *args]
+            [sys.executable, "-m", "gnn_models", "controlled", asset, *args]
         )
         return json.loads(raw)
+
+    def test_cli_uniform_preferences_reproduce_neutral_decision(self):
+        for prior_args in ((), ("--prior", "1/15")):
+            with self.subTest(prior_args=prior_args):
+                neutral = self.run_report(*prior_args)
+                weights = self.run_report(*prior_args, "--weights", "2", "2", "2", asset="preference")
+                logits = self.run_report(*prior_args, "--logits", "-1/2", "-.5", "-5e-1", asset="preference")
+                self.assertEqual(weights, logits)
+                self.assertEqual(weights["schema"], "gnn-controlled-preference-comparison/v1")
+                self.assertEqual(weights["outcome_preferences"], ["1/3"] * 3)
+                for field in (
+                    "units", "prior_state_0", "source_sha256", "record_sha256",
+                    "reader_revision", "gap_0_minus_1", "preferred_action", "decision_status",
+                ):
+                    self.assertEqual(weights[field], neutral[field])
+                self.assertEqual(
+                    [row["efe"] for row in weights["actions"]],
+                    [row["efe"] for row in neutral["actions"]],
+                )
+
+    def test_cli_shared_logits_cross_the_predicted_reversal(self):
+        neutral = self.run_report()
+        for logit, preferred in (("1/10", 1), ("3/20", 0)):
+            with self.subTest(logit=logit):
+                report = self.run_report("--logits", logit, logit, "0", asset="preference")
+                self.assertEqual(report["preferred_action"], preferred)
+                expected = F(neutral["gap_0_minus_1"]) - F(logit) * F(neutral["forecast_tv"])
+                self.assertLess(abs(F(report["gap_0_minus_1"]) - expected), F(1, 10**55))
+
+    def test_cli_nonuniform_weights_are_normalized_exactly(self):
+        report = self.run_report("--weights", "1.2", "6/5", "1e0", asset="preference")
+        self.assertEqual(report["outcome_preferences"], ["6/17", "6/17", "5/17"])
+        self.assertEqual(report["preferred_action"], 0)
+
+    def test_cli_exponent_admission_limit_is_not_a_support_error(self):
+        # Small enough to expand safely if the admission check regresses.
+        for value in ("1e10001", "1e-10002"):
+            for args in (
+                ("--weights", "1", "1", value),
+                ("--logits", "0", "0", "-" + value),
+                ("--weights", "1", "1", "1", "--prior", value),
+            ):
+                with self.subTest(args=args):
+                    proc = subprocess.run(
+                        [sys.executable, "-m", "gnn_models", "controlled", "preference", *args],
+                        capture_output=True,
+                        check=False,
+                    )
+                    self.assertEqual((proc.returncode, proc.stdout), (1, b""))
+                    self.assertIn(b"Decimal exponent would add more than", proc.stderr)
+                    self.assertNotIn(b"Traceback", proc.stderr)
+
+    def test_cli_zero_significands_do_not_expand_exponents(self):
+        report = self.run_report(
+            "--logits", "-0e10001", "0e-10002", "0",
+            "--prior", "0e10001", asset="preference",
+        )
+        self.assertEqual(
+            report,
+            self.run_report("--weights", "1", "1", "1", "--prior", "0", asset="preference"),
+        )
+
+    def test_cli_compact_logits_preserve_a_shift_at_the_admission_limit(self):
+        report = self.run_report("--logits", "0", "0", "1", asset="preference")
+        self.assertEqual(
+            report,
+            self.run_report(
+                "--logits", "1e10000", "1e10000", "1" + "0" * 9999 + "1", asset="preference",
+            ),
+        )
+
+    def test_cli_large_compact_and_explicit_priors_are_exact(self):
+        prior = "1/1" + "0" * 4300
+        report = self.run_report("--weights", "1", "1", "1", "--prior", "1e-4300", asset="preference")
+        self.assertEqual(report["prior_state_0"], prior)
+        self.assertEqual(
+            report,
+            self.run_report("--weights", "1", "1", "1", "--prior", prior, asset="preference"),
+        )
+
+    def test_cli_logit_shift_preserves_the_entire_report(self):
+        logits = (F(1, 10), F(1, 7), F(-1, 2))
+        report = self.run_report("--logits", *map(str, logits), "--prior", "1/3", asset="preference")
+        shifted = tuple(str(t - 10**25) for t in logits)
+        self.assertEqual(
+            report,
+            self.run_report("--prior", "1/3", "--logits", *shifted, asset="preference"),
+        )
+        self.assertEqual(report["prior_state_0"], "1/3")
+        self.assertEqual(report["units"], "nats")
+
+    def test_cli_rejects_invalid_support_and_preference_option_usage(self):
+        weights = ("--weights", "1", "1", "1")
+        logits = ("--logits", "0", "0", "0")
+        cases = (
+            (("preference",), 2, b"requires exactly one"),
+            (("preference", *weights, *logits), 2, b"not allowed with argument"),
+            (("preference", *logits, *logits), 2, b"requires exactly one"),
+            (("preference", "--logits", "0", "-1/2"), 2, b"expected 3 arguments"),
+            (("preference", *logits, "0"), 2, b"unrecognized arguments"),
+            (("decision", *weights), 2, b"apply only to controlled preference"),
+            (("reference", "--logits", "-1/2", "0", "0"), 2, b"apply only to controlled preference"),
+            (("preference", *weights, "--span", "1"), 2, b"apply only to controlled mixture"),
+            (("preference", "--weights", "1", "0", "2"), 1, b"strictly positive"),
+            (("preference", "--weights", "1", "-1/2", "2"), 1, b"strictly positive"),
+            (("preference", "--logits", "0", "-Infinity", "2"), 1, b"three finite"),
+            (("preference", "--logits", "0", "-1/0", "2"), 1, b"three finite"),
+        )
+        for args, status, diagnostic in cases:
+            with self.subTest(args=args):
+                proc = subprocess.run(
+                    [sys.executable, "-m", "gnn_models", "controlled", *args],
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual((proc.returncode, proc.stdout), (status, b""))
+                self.assertIn(diagnostic, proc.stderr)
+                self.assertNotIn(b"Traceback", proc.stderr)
 
     def test_controlled_forecasts_and_generalized_objective(self):
         report = self.run_report()
