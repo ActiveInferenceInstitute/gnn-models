@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
-python_cmd=${PYTHON:-python}
+python_cmd=${PYTHON:-python3}
 case "${1:-check}" in
   check) "$python_cmd" -m unittest discover -s tests -v
          exec "$python_cmd" scripts/study.py ;;
