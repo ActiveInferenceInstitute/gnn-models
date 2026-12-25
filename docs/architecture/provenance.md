@@ -10,7 +10,7 @@ The v6 extractor reports its package version as `unknown` in a bare checkout and
 
 The controlled fixture is original to the Active Inference Institute. Its record
 was emitted by the installed public v6.0.0 reader at
-574a43ed25670d52e1e6c0a8418ab25cb2f47041. The rational reference separately
+fe5f9cc0d717e71e3855e0029843da4cc98ef3d4. The rational reference separately
 transcribes the source probabilities and sums joint latent-state paths.
 Verification compares those parameters with the core extraction before
 checking the posterior under each action. See [attribution](../../NOTICE) for
