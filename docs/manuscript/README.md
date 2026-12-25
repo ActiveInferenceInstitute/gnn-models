@@ -4,7 +4,7 @@
 
 ## Verify the science
 
-Run `PYTHON=python3 ./run.sh check` from the repository root with Python 3.14 or later. The study compares the [exact outcomes](../../evidence/study.json), [source inventory](../../evidence/upstream-corpus.json), variables and six generated figures. The tests also check the action contrast and its derivative at the tie.
+Run `PYTHON=python3 ./run.sh check` from the repository root with Python 3.14 or 3.15. The study compares the [exact outcomes](../../evidence/study.json), [source inventory](../../evidence/upstream-corpus.json), variables and six generated figures. The tests also check the action contrast and its derivative at the tie.
 
 To repeat source extraction, use the revision in the [catalog](../../src/gnn_models/data/catalog.json) for the public reader. Supply a Python environment with its parsing dependencies. This revision and the rendering revision below serve separate purposes.
 
