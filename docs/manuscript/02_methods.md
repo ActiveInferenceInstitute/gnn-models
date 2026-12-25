@@ -1,6 +1,6 @@
 # Selecting contrasting models and preserving their identity
 
-We froze the public source at commit `ea5132424026d2d3659acff06abbc2eba990fb67`. We enumerated tracked Markdown files under the example-model directory, excluding files named README, INDEX, or AGENTS. This defines an auditable candidate set. We deliberately selected three cases spanning fully observable states, noisy latent-state inference, and multiple factors and modalities. Selection was purposive, so coverage here measures corpus inclusion and cannot estimate parser success in the full upstream population.
+We froze the public source at one commit, which the catalog records as `ea5132424026d2d3659acff06abbc2eba990fb67`. The public history was rewritten on 24 December 2026. The same Git tree is now commit `f3645690ecc6defaabfa243ea64ecc8d9e16ac05`, so the source files are identical. We enumerated tracked Markdown files under the example-model directory, excluding files named README, INDEX, or AGENTS. This defines an auditable candidate set. We deliberately selected three cases spanning fully observable states, noisy latent-state inference, and multiple factors and modalities. Selection was purposive, so coverage here measures corpus inclusion and cannot estimate parser success in the full upstream population.
 
 For each selected case we kept the Git blob unchanged, recorded its path, license and SHA-256, and invoked the public model reader in a separate process. The packaged record retains its own source digest and the upstream syntax and type-check results. The verification program rejects a changed source, a changed record, or a record with a mismatched source identity. A live-reader experiment repeats extraction from the same Git blobs and compares the parsed structure, validation, model kinds, dimensions and numerical fields with the retained records.
 
@@ -137,8 +137,9 @@ preference law removes the cancellation and changes the problem.
 With the action set externally, the first reading fixes the initial
 posterior $x$. Now suppose an observer records a choice made with
 known probabilities $e_i=P(a\mid S_0=i,o_0=0)$, while the observer
-cannot see $S_0$. Assume that given the state and action the transition
-and sensor laws are unchanged. Write $m_a=x e_0+(1-x)e_1$. When
+cannot see $S_0$. This is the distinction between conditioning on an
+action and setting it by intervention [@pearl1995]. Assume that given
+the state and action the transition and sensor laws are unchanged. Write $m_a=x e_0+(1-x)e_1$. When
 $m_a>0$, the selected action changes the earlier posterior by
 
 $$

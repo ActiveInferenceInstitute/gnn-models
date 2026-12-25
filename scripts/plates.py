@@ -264,13 +264,14 @@ def transition(row):
                 data_trial=a if j else "both",
                 data_mass=value,
             )
+            last = j == 2
             page.text(
-                x[j],
-                y + (-25 if a or not j else 54),
+                x[j] + (24 if last else 0),
+                y + (9 if last else -25 if a or not j else 54),
                 value,
                 27,
                 ink,
-                "middle",
+                "start" if last else "middle",
                 bold=True,
             )
     for pos, title in zip(x, ("Reading 0", "Prediction", "Reading 2"), strict=True):
@@ -324,6 +325,7 @@ def sensitivity(rows):
             stroke_width=5,
             data_reading=j,
         )
+        page.text(842, round(float(y)) + 8, j, 24, color, bold=True)
     x = 108 + float(Fraction(rows[0]["tie_prior"])) * 720
     page.add("circle", cx=x, cy=550, r=10, fill=INK, stroke=PAPER, stroke_width=3)
     page.line(x, 539, x, 350, INK)
