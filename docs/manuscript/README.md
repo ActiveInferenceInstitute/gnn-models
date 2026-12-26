@@ -1,5 +1,7 @@
 # Reproduce the reference corpus study
 
+**Preprint** · [DOI 10.5281/zenodo.25644652](https://doi.org/10.5281/zenodo.25644652)
+
 [Graphical abstracts](../graphical-abstracts.md) · [Abstract](00_abstract.md) · [Background](01_background.md) · [Methods](02_methods.md) · [Results](03_results.md) · [Limitations](04_discussion.md)
 
 ## Verify the science
