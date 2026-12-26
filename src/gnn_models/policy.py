@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from .controlled import forecast, outcome_law, rational
+from .controlled import forecast, outcome_law, rational, rational_text
 
 
 def _trajectory(likelihood, transition, initial, action):
@@ -10,11 +10,11 @@ def _trajectory(likelihood, transition, initial, action):
     q = sum(initial[i] * transition[0][i][action] for i in (0, 1))
     mass = outcome_law(likelihood, (q, 1 - q))
     return {
-        "initial_state_0": str(initial[0]),
-        "predicted_state_0": str(q),
-        "reading_mass": list(map(str, mass)),
+        "initial_state_0": rational_text(initial[0]),
+        "predicted_state_0": rational_text(q),
+        "reading_mass": list(map(rational_text, mass)),
         "state_0_by_reading": [
-            str(row[0] * q / prob) for row, prob in zip(likelihood, mass, strict=True)
+            rational_text(row[0] * q / prob) for row, prob in zip(likelihood, mass, strict=True)
         ],
     }
 
@@ -41,7 +41,7 @@ def policy_report(reference, prior, action_zero):
             selected = _trajectory(likelihood, transition, updated, a)
         actions.append({
             "action": a,
-            "selection_probability": str(mass),
+            "selection_probability": rational_text(mass),
             "set": _trajectory(likelihood, transition, initial, a),
             "observed": selected,
         })
@@ -51,7 +51,7 @@ def policy_report(reference, prior, action_zero):
         "record_sha256": reference["record_sha256"],
         "reader_revision": reference["reader_revision"],
         "first_observation": 0,
-        "prior_state_0": str(prior),
-        "action_zero_given_state": list(map(str, action_zero)),
+        "prior_state_0": rational_text(prior),
+        "action_zero_given_state": list(map(rational_text, action_zero)),
         "actions": actions,
     }

@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 
-from .controlled import forecast
+from .controlled import forecast, rational_text
 
 
 def _matrix(rows):
@@ -55,12 +55,14 @@ def compare_reports(joint_loss, channel):
             "incoming": incoming,
             "optimal": _best(pooled),
             "common": sorted(common),
-            "excess": str(risk - sum(weights[i] * min(joint_loss[i]) for i in incoming)),
+            "excess": rational_text(
+                risk - sum(weights[i] * min(joint_loss[i]) for i in incoming)
+            ),
         })
     return {
-        "fine_risk": str(fine),
-        "coarse_risk": str(coarse),
-        "excess": str(coarse - fine),
+        "fine_risk": rational_text(fine),
+        "coarse_risk": rational_text(coarse),
+        "excess": rational_text(coarse - fine),
         "fine_optimal": choices,
         "reports": reports,
     }
@@ -89,8 +91,8 @@ def report_decisions(data, prior, defer_cost):
             comparisons[labels] = compare_reports(losses, channel)
         controls.append({
             "control": control,
-            "predicted_state_0": str(predicted),
-            "joint_loss": [list(map(str, row)) for row in losses],
+            "predicted_state_0": rational_text(predicted),
+            "joint_loss": [list(map(rational_text, row)) for row in losses],
             "partitions": comparisons,
         })
     return {
@@ -99,8 +101,8 @@ def report_decisions(data, prior, defer_cost):
         "record_sha256": data["record_sha256"],
         "reader_revision": data["reader_revision"],
         "first_observation": 0,
-        "prior_state_0": str(prior),
+        "prior_state_0": rational_text(prior),
         "decisions": ["state_0", "state_1", "defer"],
-        "defer_cost": str(defer_cost),
+        "defer_cost": rational_text(defer_cost),
         "controls": controls,
     }

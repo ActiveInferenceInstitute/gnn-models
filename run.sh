@@ -25,7 +25,7 @@ case "${1:-check}" in
            paper_python=$python_cmd
            require_python "$paper_python" PYTHON
          fi
-         if [ "$1" = paper ]; then set -- build --out "$PWD/output/manuscript"; else set -- check; fi
+         if [ "$1" = paper ]; then mkdir -p output/manuscript; set -- build --out "$PWD/output/manuscript"; else set -- check; fi
          exec "$paper_python" "${GNN_PAPER_TOOL:?Set GNN_PAPER_TOOL to core scripts/research_paper.py}" "$@" --repo "$PWD" ;;
   *) echo "usage: ./run.sh [check|paper-check|paper]" >&2; exit 2 ;;
 esac

@@ -1,5 +1,6 @@
 """Verify a controlled filtering reference by exact latent-path enumeration."""
 
+from decimal import Decimal
 from fractions import Fraction
 from importlib.resources import files
 
@@ -16,6 +17,17 @@ def rational(value):
     if isinstance(value, list):
         return [rational(item) for item in value]
     return Fraction(str(value))
+
+
+def rational_text(value):
+    """Format an exact rational without the integer-to-string digit limit."""
+    if isinstance(value, int) and not isinstance(value, bool):
+        value = Fraction(value)
+    if isinstance(value, Fraction):
+        if value.denominator == 1:
+            return str(Decimal(value.numerator))
+        return f"{Decimal(value.numerator)}/{Decimal(value.denominator)}"
+    return str(value)
 
 
 def normalized(mass):
@@ -130,18 +142,18 @@ def compare_actions(reference, prior):
         posterior = [right * (1 - q) / (left * q + right * (1 - q)) for q in predicted]
         outcomes.append({
             "observation": index,
-            "state_1": list(map(str, posterior)),
-            "difference": str(posterior[1] - posterior[0]),
+            "state_1": list(map(rational_text, posterior)),
+            "difference": rational_text(posterior[1] - posterior[0]),
         })
     return {
         "schema": "gnn-controlled-comparison/v1",
         "source_sha256": reference["source_sha256"],
         "record_sha256": reference["record_sha256"],
-        "prior_state_0": str(prior),
+        "prior_state_0": rational_text(prior),
         "first_observation": 0,
-        "first_state_0": str(x),
-        "tie_prior": str(tie),
+        "first_state_0": rational_text(x),
+        "tie_prior": rational_text(tie),
         "actions": [0, 1],
-        "predicted_state_0": list(map(str, predicted)),
+        "predicted_state_0": list(map(rational_text, predicted)),
         "outcomes": outcomes,
     }

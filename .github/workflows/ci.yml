@@ -67,3 +67,10 @@ jobs:
           cmp "$RUNNER_TEMP/model.md" src/gnn_models/data/models/two_state_bistable.md
           "$RUNNER_TEMP/wheel-env/bin/gnn-models" record two_state_bistable > "$RUNNER_TEMP/record.json"
           cmp "$RUNNER_TEMP/record.json" src/gnn_models/data/records/two_state_bistable.json
+          "$RUNNER_TEMP/wheel-env/bin/gnn-models" controlled verify
+          "$RUNNER_TEMP/wheel-env/bin/gnn-models" controlled source > "$RUNNER_TEMP/controlled.gnn.md"
+          cmp "$RUNNER_TEMP/controlled.gnn.md" src/gnn_models/data/controlled/controlled_observation.gnn.md
+          "$RUNNER_TEMP/wheel-env/bin/gnn-models" controlled record > "$RUNNER_TEMP/controlled.record.json"
+          cmp "$RUNNER_TEMP/controlled.record.json" src/gnn_models/data/controlled/controlled_observation.record.json
+          "$RUNNER_TEMP/wheel-env/bin/gnn-models" controlled reference > "$RUNNER_TEMP/controlled-reference.json"
+          cmp "$RUNNER_TEMP/controlled-reference.json" src/gnn_models/data/controlled/reference.json

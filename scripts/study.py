@@ -8,35 +8,55 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.sax.saxutils import escape
 
-from plates import plates
+try:
+    from plates import plates
+except ModuleNotFoundError:
+    from scripts.plates import plates
 
 from gnn_models.catalog import Catalog, CatalogError, json_object, posterior
 
 ROOT = Path(__file__).resolve().parents[1]
 CENSUS = ROOT / "evidence/upstream-corpus.json"
+SUCCESSOR_REVISION = "f3645690ecc6defaabfa243ea64ecc8d9e16ac05"
+CATALOG_TREE = "57daa7e93fc4fd6cee44d95a341434c5ae4c0a63"
 
 
 def pretty(obj):
     return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
 
 
+def core_revision(catalog, git):
+    """Accept the pinned catalog revision or its tree-identical successor."""
+    pin = catalog.manifest["revision"]
+    head = git("rev-parse", "HEAD").decode().strip()
+    if head != pin:
+        tree = git("rev-parse", "HEAD^{tree}").decode().strip()
+        if tree != CATALOG_TREE:
+            raise ValueError(
+                f"Use a clean core reader checkout at {pin} or its tree-identical successor {SUCCESSOR_REVISION}"
+            )
+    if git("status", "--porcelain", "--", "src/gnn"):
+        raise ValueError(f"Use a clean core reader checkout at {pin}")
+    return head
+
+
 def upstream(catalog, core, python):
     def git(*args):
         return subprocess.check_output(["git", "-C", core, *args])
 
-    manifest = catalog.manifest
-    pin = manifest["revision"]
-    if git("rev-parse", "HEAD").decode().strip() != pin or git("status", "--porcelain", "--", "src/gnn"):
-        raise ValueError("Use a clean core reader checkout at " + pin)
-    paths = git("ls-tree", "-r", "--name-only", pin, "input/gnn_files").decode().splitlines()
+    pin = catalog.manifest["revision"]
+    revision = core_revision(catalog, git)
+    paths = git("ls-tree", "-r", "--name-only", revision, "input/gnn_files").decode().splitlines()
     paths = [p for p in paths if p.endswith(".md") and Path(p).stem not in {"README", "INDEX", "AGENTS"}]
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(core.resolve() / "src"), env.get("PYTHONPATH")]))
     with TemporaryDirectory() as tmp:
         for key, entry in catalog.entries.items():
             path = entry["upstream_path"]
-            raw = git("show", f"{pin}:{path}")
-            if path not in paths or raw != catalog.asset(key, "source"):
+            if path not in paths:
+                raise ValueError(f"{key}: upstream path is absent from the source tree: {path}")
+            raw = git("show", f"{revision}:{path}")
+            if raw != catalog.asset(key, "source"):
                 raise ValueError(f"{key} differs from the Git source")
             target = Path(tmp) / Path(path).name
             target.write_bytes(raw)
@@ -53,6 +73,7 @@ def upstream(catalog, core, python):
             if fresh["gnn"]["version"] != bundled["gnn"]["version"]:
                 raise ValueError(f"{key}: reader package versions differ")
             # Editable and VCS distributions can report different installation metadata.
+            # Full gnn (checkout metadata) and ontology_resolution (local ontology lookup) are excluded.
             for field in ("schema", "source", "model", "extraction", "extraction_errors",
                           "model_kinds", "compliant", "compliance", "typecheck", "parse"):
                 if fresh[field] != bundled[field]:
