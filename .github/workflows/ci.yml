@@ -29,10 +29,14 @@ jobs:
         with:
           version: "0.13.12"
           python-version: ${{ matrix.python-version }}
+      - name: Install the matrix interpreter
+        run: uv python install '${{ matrix.python-version }}'
       - name: Locked dependency set
         run: uv lock --check
       - name: Model catalog and report tests
-        run: PYTHON="$(uv python find '${{ matrix.python-version }}')" ./run.sh check
+        run: |
+          python_bin="$(uv python find '${{ matrix.python-version }}')"
+          PYTHON="$python_bin" ./run.sh check
 
   package:
     runs-on: ubuntu-latest
