@@ -4,7 +4,7 @@ from decimal import Decimal
 from fractions import Fraction
 from importlib.resources import files
 
-from .catalog import CatalogError, json_object, sha256
+from .catalog import CatalogError, json_object, require_record_gates, sha256
 
 ASSETS = {
     "source": "controlled_observation.gnn.md",
@@ -76,8 +76,14 @@ class ControlledReference:
             or record["extraction_errors"] != []
         ):
             raise CatalogError("Controlled reference requires a source-bound clean model record")
+        require_record_gates(record)
 
         extracted = record["extraction"]
+        if (
+            extracted.get("num_state_factors") != 1
+            or extracted.get("num_observation_modalities") != 1
+        ):
+            raise CatalogError("Controlled reference requires one state factor and one observation modality")
         if rational(extracted["C_vector"]) != [0, 0, 0]:
             raise CatalogError("Controlled reference requires three neutral preference logits")
         for name, key in (("D", "D_vector"), ("A", "A_matrix"), ("B", "B_matrix")):

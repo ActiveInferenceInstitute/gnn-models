@@ -98,8 +98,10 @@ preference`. Values may be integers, finite decimals (optionally with an
 `e` exponent), or `n/d` fractions with a positive integer denominator.
 Negative logits can be passed directly. As with `controlled decision`,
 `--prior` refers to state zero before the first reading and defaults to 1/4.
-For these options, a nonzero decimal in exponent notation may move the
-decimal point at most 10,000 places beyond either end of the written digits.
+For every rational CLI option (`--prior`, `--defer-cost`, `--action-zero`,
+`--weight`, `--span`, `--weights` and `--logits`), a nonzero decimal in
+exponent notation may move the decimal point at most 10,000 places beyond
+either end of the written digits.
 This input limit prevents a short argument from expanding into a huge integer.
 It does not limit written integer or fraction digits, and zero significands
 need no expansion. The same rule applies to preference strings in Python.

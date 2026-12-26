@@ -50,10 +50,10 @@ jobs:
           version: "0.13.12"
           python-version: "3.14"
           enable-cache: true
-      - name: Verify the lockfile and build the wheel
+      - name: Verify the lockfile and build the wheel and sdist
         run: |
           uv lock --check
-          uv build --wheel --out-dir dist
+          uv build --out-dir dist
       - name: Install the wheel into an isolated environment
         run: |
           uv venv "$RUNNER_TEMP/wheel-env" --python 3.14
@@ -74,3 +74,23 @@ jobs:
           cmp "$RUNNER_TEMP/controlled.record.json" src/gnn_models/data/controlled/controlled_observation.record.json
           "$RUNNER_TEMP/wheel-env/bin/gnn-models" controlled reference > "$RUNNER_TEMP/controlled-reference.json"
           cmp "$RUNNER_TEMP/controlled-reference.json" src/gnn_models/data/controlled/reference.json
+      - name: Install the sdist into a separate isolated environment
+        run: |
+          uv venv "$RUNNER_TEMP/sdist-env" --python 3.14
+          uv pip install --python "$RUNNER_TEMP/sdist-env/bin/python" dist/*.tar.gz
+      - name: Verify the sdist entry point and exported bytes
+        run: |
+          "$RUNNER_TEMP/sdist-env/bin/gnn-models" verify
+          "$RUNNER_TEMP/sdist-env/bin/gnn-models" list > "$RUNNER_TEMP/catalog-sdist.json"
+          cmp "$RUNNER_TEMP/catalog-sdist.json" src/gnn_models/data/catalog.json
+          "$RUNNER_TEMP/sdist-env/bin/gnn-models" source two_state_bistable > "$RUNNER_TEMP/model-sdist.md"
+          cmp "$RUNNER_TEMP/model-sdist.md" src/gnn_models/data/models/two_state_bistable.md
+          "$RUNNER_TEMP/sdist-env/bin/gnn-models" record two_state_bistable > "$RUNNER_TEMP/record-sdist.json"
+          cmp "$RUNNER_TEMP/record-sdist.json" src/gnn_models/data/records/two_state_bistable.json
+          "$RUNNER_TEMP/sdist-env/bin/gnn-models" controlled verify
+          "$RUNNER_TEMP/sdist-env/bin/gnn-models" controlled source > "$RUNNER_TEMP/controlled-sdist.gnn.md"
+          cmp "$RUNNER_TEMP/controlled-sdist.gnn.md" src/gnn_models/data/controlled/controlled_observation.gnn.md
+          "$RUNNER_TEMP/sdist-env/bin/gnn-models" controlled record > "$RUNNER_TEMP/controlled-sdist.record.json"
+          cmp "$RUNNER_TEMP/controlled-sdist.record.json" src/gnn_models/data/controlled/controlled_observation.record.json
+          "$RUNNER_TEMP/sdist-env/bin/gnn-models" controlled reference > "$RUNNER_TEMP/controlled-reference-sdist.json"
+          cmp "$RUNNER_TEMP/controlled-reference-sdist.json" src/gnn_models/data/controlled/reference.json

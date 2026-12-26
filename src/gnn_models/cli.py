@@ -3,11 +3,10 @@ import argparse
 import json
 import re
 import sys
-from fractions import Fraction
 
 from .catalog import Catalog
 from .controlled import ControlledReference, compare_actions
-from .decision import _preference_prior, decision, preference_report
+from .decision import _preference_prior, decision, preference_report, rational_argument
 from .mixture import mixture_report
 from .policy import policy_report
 from .reports import report_decisions
@@ -83,23 +82,26 @@ def main(argv=None):
                 value = args.prior if args.prior is not None else data["D"][0]
                 prior = _preference_prior(value)
                 if args.asset == "reports":
-                    try:
-                        cost = Fraction(args.defer_cost if args.defer_cost is not None else "1/4")
-                    except (ValueError, ZeroDivisionError) as exc:
-                        raise ValueError("expected a rational deferral cost in [0, 1]") from exc
+                    cost = rational_argument(
+                        args.defer_cost if args.defer_cost is not None else "1/4",
+                        "expected a rational deferral cost in [0, 1]",
+                    )
                     report = report_decisions(data, prior, cost)
                 elif args.asset == "policy":
-                    try:
-                        selection = tuple(map(Fraction, args.action_zero or ("3/4", "1/4")))
-                    except (ValueError, ZeroDivisionError) as exc:
-                        raise ValueError("expected rational selection probabilities") from exc
+                    selection = tuple(
+                        rational_argument(item, "expected rational selection probabilities")
+                        for item in (args.action_zero or ("3/4", "1/4"))
+                    )
                     report = policy_report(data, prior, selection)
                 elif args.asset == "mixture":
-                    try:
-                        weight = Fraction(args.weight if args.weight is not None else "1/2")
-                        span = Fraction(args.span if args.span is not None else "1")
-                    except (ValueError, ZeroDivisionError) as exc:
-                        raise ValueError("expected a rational weight and span") from exc
+                    weight = rational_argument(
+                        args.weight if args.weight is not None else "1/2",
+                        "expected a rational weight strictly between zero and one",
+                    )
+                    span = rational_argument(
+                        args.span if args.span is not None else "1",
+                        "expected a nonnegative rational span",
+                    )
                     report = mixture_report(data, prior, weight, span)
                 elif args.asset == "compare":
                     report = compare_actions(data, prior)

@@ -38,6 +38,14 @@ def json_object(raw):
     return json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid, parse_float=finite_float)
 
 
+def require_record_gates(record):
+    """Require the independent parse, compliance and typecheck gates to pass."""
+    for section, flag in (("parse", "success"), ("compliance", "valid"), ("typecheck", "valid")):
+        gate = record.get(section)
+        if not isinstance(gate, dict) or gate.get(flag) is not True:
+            raise CatalogError(f"Record {section} gate requires {flag} to be true")
+
+
 def posterior(record, observation):
     """Compute a single static observation update using exact decimal rationals."""
     extraction = record["extraction"]
@@ -98,6 +106,7 @@ class Catalog:
             or record.get("extraction_errors") != []
         ):
             raise CatalogError("A compliant core model record with clean extraction is required")
+        require_record_gates(record)
         if record["source"]["sha256"] != sha256(source) or record["source"]["bytes"] != len(source):
             raise CatalogError("Core record refers to different source bytes")
         extraction = record["extraction"]
