@@ -153,8 +153,12 @@ def _rational_argument(text, pattern, error):
     return Fraction(Decimal(f"{significand}e{int(shift)}"))
 
 
+def rational_argument(text, error):
+    return _rational_argument(text, _PRIOR_STRING, error)
+
+
 def _preference_prior(text):
-    return _rational_argument(text, _PRIOR_STRING, "expected a rational prior in [0, 1]")
+    return rational_argument(text, "expected a rational prior in [0, 1]")
 
 
 def _preference_fraction(value, error):

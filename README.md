@@ -1,6 +1,6 @@
 # gnn-models
 
-**Preprint** · [DOI 10.5281/zenodo.25644652](https://doi.org/10.5281/zenodo.25644652) · [Methods manuscript](docs/manuscript/README.md)
+**Preprint** · [DOI 10.5281/zenodo.25662379](https://doi.org/10.5281/zenodo.25662379) · [Methods manuscript](docs/manuscript/README.md)
 
 **Cite v2026.12.16** · [Version DOI 10.5281/zenodo.25308245](https://doi.org/10.5281/zenodo.25308245) · [All versions](https://doi.org/10.5281/zenodo.25308244) · [Source and Python packages](https://github.com/ActiveInferenceInstitute/gnn-models/releases/tag/v2026.12.16)
 
