@@ -6,7 +6,7 @@ Follow a local `SKILL.md` for task routing if a subpackage supplies one.
 
 ## Check a change
 
-Run these commands from the repository root with Python 3.14 or later.
+Run these commands from the repository root with Python 3.14 or 3.15.
 Use the local **check** run on the exact proposed commit as the default
 merge gate. Retain its output, Python version and commit SHA with the
 review. A clean run executes the unit tests and checks the study.
@@ -19,16 +19,18 @@ PYTHON=python3 ./run.sh check
 ```
 
 For manuscript changes, also check the inputs. Use the pinned core and
-template revisions and export the three environment variables from the
+template revisions and export the environment variables from the
 [manuscript guide](docs/manuscript/README.md#render-the-paper).
 
 ```sh
-PYTHON=python3 ./run.sh paper-check
-PYTHON=python3 ./run.sh paper
+./run.sh paper-check
+./run.sh paper
 ```
 
-`paper-check` validates the paper sources. `paper` builds the PDF, HTML and
-hash manifest under `output/manuscript/`. Neither runs the catalog tests.
+Both commands use `PAPER_PYTHON` when nonempty, otherwise `PYTHON`
+(or `python3` by default). `paper-check` validates the paper sources.
+`paper` builds the PDF, HTML and hash manifest under `output/manuscript/`.
+Neither runs the catalog tests.
 
 ## Check the scientific boundary
 
