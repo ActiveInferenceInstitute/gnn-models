@@ -23,6 +23,6 @@ The three contrasts are negative at zero, all vanish at 1/15 and are positive at
 
 ## Audit the pictures
 
-Run `PYTHON=python3 ./run.sh check` from the repository root with Python 3.14 or later. The [study](../scripts/study.py) regenerates the drawings in memory through [the plate generator](../scripts/plates.py), then checks the retained bytes. The [geometry tests](../tests/test_plates.py) inspect the selected paths, strip widths, prediction heights and all 363 plotted coordinates. [Independent arithmetic tests](../tests/test_sensitivity.py) enumerate latent paths and differentiate the mass ratios directly. A change to the model or census also requires checking the labels and captions before accepting new SVG files.
+Run `PYTHON=python3 ./run.sh check` from the repository root with Python 3.14 or 3.15. The [study](../scripts/study.py) regenerates the drawings in memory through [the plate generator](../scripts/plates.py), then checks the retained bytes. The [geometry tests](../tests/test_plates.py) inspect the selected paths, strip widths, prediction heights and all 363 plotted coordinates. [Independent arithmetic tests](../tests/test_sensitivity.py) enumerate latent paths and differentiate the mass ratios directly. A change to the model or census also requires checking the labels and captions before accepting new SVG files.
 
 [Build the full paper](manuscript/README.md) · [Documentation](README.md)

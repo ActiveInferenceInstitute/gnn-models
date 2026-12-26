@@ -127,7 +127,7 @@ zero the same grouping preserves all 174 units. See the
 
 ### Replay the independent proof and model checks
 
-From the repository root with CPython 3.14 or later, generate a single
+From the repository root with CPython 3.14 or 3.15, generate a single
 Coq file. The [generator](../scripts/check_reports.py) reads the verified
 meter, clears the denominators without rounding and appends two matrix
 equalities and ten comparisons for the five partitions under each control.
@@ -153,7 +153,7 @@ reader's interpretation of arbitrary GNN files.
 ## Reproduce the checks
 
 Run `PYTHON=python3 ./run.sh check` from the repository root with
-Python 3.14 or later. To check the real-valued identities, use a prepared
+Python 3.14 or 3.15. To check the real-valued identities, use a prepared
 Lean 4.36.0 environment with Mathlib v4.36.0 at
 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The
 [FEP Formal Lean project](https://github.com/ActiveInferenceInstitute/fep_formal/tree/d5c9d0a0256464ad160883a1025d005809a03c9b/lean)

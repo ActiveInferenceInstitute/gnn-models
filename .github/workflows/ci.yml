@@ -33,3 +33,33 @@ jobs:
         run: uv lock --check
       - name: Model catalog and report tests
         run: PYTHON="$(uv python find '${{ matrix.python-version }}')" ./run.sh check
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          python-version: "3.14"
+          enable-cache: true
+      - name: Verify the lockfile and build the wheel
+        run: |
+          uv lock --check
+          uv build --wheel --out-dir dist
+      - name: Install the wheel into an isolated environment
+        run: |
+          uv venv "$RUNNER_TEMP/wheel-env" --python 3.14
+          uv pip install --python "$RUNNER_TEMP/wheel-env/bin/python" --no-index dist/*.whl
+      - name: Verify the installed entry point and exported bytes
+        run: |
+          "$RUNNER_TEMP/wheel-env/bin/gnn-models" verify
+          "$RUNNER_TEMP/wheel-env/bin/gnn-models" list > "$RUNNER_TEMP/catalog.json"
+          cmp "$RUNNER_TEMP/catalog.json" src/gnn_models/data/catalog.json
+          "$RUNNER_TEMP/wheel-env/bin/gnn-models" source two_state_bistable > "$RUNNER_TEMP/model.md"
+          cmp "$RUNNER_TEMP/model.md" src/gnn_models/data/models/two_state_bistable.md
+          "$RUNNER_TEMP/wheel-env/bin/gnn-models" record two_state_bistable > "$RUNNER_TEMP/record.json"
+          cmp "$RUNNER_TEMP/record.json" src/gnn_models/data/records/two_state_bistable.json
