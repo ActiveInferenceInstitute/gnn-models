@@ -118,6 +118,19 @@ class DecisionTests(unittest.TestCase):
             self.run_report("--weights", "1", "1", "1", "--prior", prior, asset="preference"),
         )
 
+    def test_cli_huge_compact_prior_works_across_controlled_commands(self):
+        prior = "1/1" + "0" * 4300
+        for asset in ("decision", "compare", "policy", "mixture", "reports"):
+            with self.subTest(asset=asset):
+                proc = subprocess.run(
+                    [sys.executable, "-m", "gnn_models", "controlled", asset, "--prior", "1e-4300"],
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr.decode())
+                self.assertNotIn(b"Traceback", proc.stderr)
+                self.assertEqual(json.loads(proc.stdout)["prior_state_0"], prior)
+
     def test_cli_logit_shift_preserves_the_entire_report(self):
         logits = (F(1, 10), F(1, 7), F(-1, 2))
         report = self.run_report("--logits", *map(str, logits), "--prior", "1/3", asset="preference")

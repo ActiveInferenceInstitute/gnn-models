@@ -8,7 +8,7 @@
 
 Run `PYTHON=python3 ./run.sh check` from the repository root with Python 3.14 or 3.15. The study compares the [exact outcomes](../../evidence/study.json), [source inventory](../../evidence/upstream-corpus.json), variables and six generated figures. The tests also check the action contrast and its derivative at the tie.
 
-To repeat source extraction, use the revision in the [catalog](../../src/gnn_models/data/catalog.json) for the public reader. Supply a Python environment with its parsing dependencies. This revision and the rendering revision below serve separate purposes.
+To repeat source extraction, use the revision in the [catalog](../../src/gnn_models/data/catalog.json) for the public reader. Supply a Python environment with its parsing dependencies. Because the upstream history was rewritten, a fresh clone exposes the same tree as `f3645690ecc6defaabfa243ea64ecc8d9e16ac05` with tree `57daa7e93fc4fd6cee44d95a341434c5ae4c0a63`; `scripts/study.py --core` accepts a clean checkout at the catalog revision or that tree-identical successor. This revision and the rendering revision below serve separate purposes.
 
 ```sh
 uv sync --locked

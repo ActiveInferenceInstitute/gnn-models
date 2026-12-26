@@ -81,13 +81,7 @@ def main(argv=None):
                 parser.error("--weights and --logits apply only to controlled preference")
             if args.asset in prior_assets:
                 value = args.prior if args.prior is not None else data["D"][0]
-                if args.asset == "preference" and args.prior is not None:
-                    prior = _preference_prior(value)
-                else:
-                    try:
-                        prior = Fraction(value)
-                    except (ValueError, ZeroDivisionError) as exc:
-                        raise ValueError("expected a rational prior in [0, 1]") from exc
+                prior = _preference_prior(value)
                 if args.asset == "reports":
                     try:
                         cost = Fraction(args.defer_cost if args.defer_cost is not None else "1/4")

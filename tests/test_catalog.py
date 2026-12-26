@@ -60,6 +60,12 @@ class CatalogTests(unittest.TestCase):
         for kind in ("source", "record"):
             out = subprocess.check_output([sys.executable, "-m", "gnn_models", kind, "simple_mdp"])
             self.assertEqual(out, self.catalog.asset("simple_mdp", kind))
+        show = json.loads(
+            subprocess.check_output([sys.executable, "-m", "gnn_models", "show", "simple_mdp"])
+        )
+        self.assertEqual(show, self.catalog.lookup("simple_mdp"))
+        self.assertEqual(show["id"], "simple_mdp")
+        self.assertEqual(show["reference"]["posterior"], ["0", "0", "1", "0"])
         verify = subprocess.check_output([sys.executable, "-m", "gnn_models", "verify"])
         self.assertEqual(len(json.loads(verify)), 3)
         bad = subprocess.run([sys.executable, "-m", "gnn_models", "record", "oops"], capture_output=True, check=False)

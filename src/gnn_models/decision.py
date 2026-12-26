@@ -14,7 +14,7 @@ from decimal import (
 from fractions import Fraction
 
 from .catalog import CatalogError
-from .controlled import forecast, outcome_law
+from .controlled import forecast, outcome_law, rational_text
 
 
 def _rational_pattern(digits):
@@ -80,9 +80,9 @@ def decision(data, prior):
             "reader_revision": data["reader_revision"],
             "units": "nats",
             "observation": 0,
-            "prior_state_0": str(prior),
-            "posterior_state_0": str(posterior),
-            "observation_mass": str(evidence),
+            "prior_state_0": rational_text(prior),
+            "posterior_state_0": rational_text(posterior),
+            "observation_mass": rational_text(evidence),
             "vfe": str(vfe),
             "policy_weights": list(map(str, weights)),
             "policy_prior": list(map(str, uniform)),
@@ -90,8 +90,8 @@ def decision(data, prior):
             "actions": [
                 {
                     "action": i,
-                    "state_0": str(state[0]),
-                    "outcomes": list(map(str, outcomes[i])),
+                    "state_0": rational_text(state[0]),
+                    "outcomes": list(map(rational_text, outcomes[i])),
                     "efe": str(costs[i]),
                     "future_at_prediction": str(future(state, state)),
                     "future_at_uniform": str(future(uniform, state)),
@@ -103,7 +103,7 @@ def decision(data, prior):
                 + policy_kl
                 + sum(_number(w) * cost for w, cost in zip(weights, costs, strict=True))
             ),
-            "forecast_tv": str(tv),
+            "forecast_tv": rational_text(tv),
             "gap_0_minus_1": str(gap),
             "preferred_action": None,
             "tie_span": None,
@@ -168,16 +168,12 @@ def _preference_fraction(value, error):
 
 
 def _rational_text(value):
-    # Match Fraction's spelling without the int-string limit on large priors.
-    if value.denominator == 1:
-        return str(Decimal(value.numerator))
-    return _preference_text(value)
+    return rational_text(value)
 
 
 def _preference_text(probability):
     if isinstance(probability, Fraction):
-        # Exact integer-to-Decimal conversion avoids the integer string digit limit.
-        return f"{Decimal(probability.numerator)}/{Decimal(probability.denominator)}"
+        return rational_text(probability)
     return str(probability)
 
 

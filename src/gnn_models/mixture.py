@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal
 from fractions import Fraction
 
-from .controlled import forecast, outcome_law
+from .controlled import forecast, outcome_law, rational_text
 
 
 @dataclass(frozen=True)
@@ -128,13 +128,13 @@ def mixture_report(data, prior, weight, span):
         "reader_revision": data["reader_revision"],
         "units": "nats",
         "observation": 0,
-        "prior_state_0": str(prior),
-        "posterior_state_0": str(posterior),
-        "weight_action_0": str(weight),
-        "span_budget": str(span),
-        "mixed_state_0": str(mixed),
-        "mixed_outcomes": list(map(str, m)),
-        "forecast_tv": str(distance),
+        "prior_state_0": rational_text(prior),
+        "posterior_state_0": rational_text(posterior),
+        "weight_action_0": rational_text(weight),
+        "span_budget": rational_text(span),
+        "mixed_state_0": rational_text(mixed),
+        "mixed_outcomes": list(map(rational_text, m)),
+        "forecast_tv": rational_text(distance),
         "three_way_tie_possible": not distance,
         "strict_win": _regime(left, right, lower, upper),
         "bounds": {
