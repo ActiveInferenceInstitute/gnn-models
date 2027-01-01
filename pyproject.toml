@@ -21,3 +21,7 @@ Documentation = "https://github.com/ActiveInferenceInstitute/gnn-models/tree/mai
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gnn_models"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100

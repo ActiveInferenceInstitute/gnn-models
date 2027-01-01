@@ -72,14 +72,14 @@ class PolicyTests(unittest.TestCase):
     def test_complete_path_sums(self):
         A, B = (rational(self.ref[k]) for k in ("A", "B"))
         grid = [F(0), F(1, 15), F(1, 4), F(1, 2), F(1)]
-        for prior, l, r in product(grid, repeat=3):
-            report = policy_report(self.ref, prior, (l, r))
+        for prior, left, right in product(grid, repeat=3):
+            report = policy_report(self.ref, prior, (left, right))
             prior_mass = [prior, 1 - prior]
             first = [p * h for p, h in zip(prior_mass, A[0], strict=True)]
             weighted = F(0)
             for row in report["actions"]:
                 a = row["action"]
-                propensity = (l, r) if a == 0 else (1 - l, 1 - r)
+                propensity = (left, right) if a == 0 else (1 - left, 1 - right)
                 for mode, weights in [("set", (1, 1)), ("observed", propensity)]:
                     mass = sum(p * q for p, q in zip(first, weights, strict=True))
                     if mode == "observed":
@@ -97,7 +97,7 @@ class PolicyTests(unittest.TestCase):
                         ]
                         self.assertEqual(F(dist["reading_mass"][y]), sum(joint) / mass)
                         self.assertEqual(F(dist["state_0_by_reading"][y]), joint[0] / sum(joint))
-                    if l == r and mode == "observed":
+                    if left == right and mode == "observed":
                         self.assertEqual(row["set"], dist)
             self.assertEqual(weighted, first[0] / sum(first))
 

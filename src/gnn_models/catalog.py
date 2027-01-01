@@ -57,11 +57,11 @@ def posterior(record, observation):
         raise CatalogError("Prior must be a categorical distribution")
     if not likelihood or any(len(row) != len(prior) or min(row) < 0 for row in likelihood):
         raise CatalogError("Likelihood shape or sign is invalid")
-    if any(sum(column) != 1 for column in zip(*likelihood)):
+    if any(sum(column) != 1 for column in zip(*likelihood, strict=True)):
         raise CatalogError("Likelihood columns must each sum to one")
     if type(observation) is not int or not 0 <= observation < len(likelihood):
         raise CatalogError("Observation index is outside the likelihood")
-    weights = [p * a for p, a in zip(prior, likelihood[observation])]
+    weights = [p * a for p, a in zip(prior, likelihood[observation], strict=True)]
     evidence = sum(weights)
     if not evidence:
         raise CatalogError("Observation has zero prior predictive probability")
