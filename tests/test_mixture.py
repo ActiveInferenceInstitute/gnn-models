@@ -121,8 +121,8 @@ class MixtureTests(unittest.TestCase):
                 self.assertGreater(costs[1 - i], costs[2])
 
     def test_strict_bounds_and_singletons(self):
-        def classify(a, b, l, u):
-            return _regime(*(_Interval(F(k), F(k)) for k in (a, b, l, u)))
+        def classify(a, b, lo, hi):
+            return _regime(*(_Interval(F(k), F(k)) for k in (a, b, lo, hi)))
 
         self.assertEqual(classify(-2, 2, 0, 0), "none")
         self.assertEqual(classify(-2, -1, -1, 1), "none")
