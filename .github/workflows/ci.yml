@@ -1,12 +1,25 @@
 name: CI
 
+# Pull requests run the check and package lanes. Documentation-only Markdown is
+# skipped (the patterns stay scoped to docs: the source-bound model and record
+# bytes under src/gnn_models/data are .md files and must still run CI). Pushes
+# run only for release tags so a merged PR is not verified twice on main;
+# workflow_dispatch keeps manual re-verification available.
 permissions:
   contents: read
 
 on:
   push:
-    branches: [main]
+    tags: ["v*"]
   pull_request:
+    paths-ignore:
+      - "*.md"
+      - "docs/*.md"
+      - "docs/**/*.md"
+      - ".github/GNN.md"
+      - "proofs/README.md"
+      - "skills/**"
+  workflow_dispatch: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -29,6 +42,9 @@ jobs:
         with:
           version: "0.13.12"
           python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      # setup-uv's python-version only sets UV_PYTHON; it does not install the
+      # interpreter. Keep this install before `uv python find` resolves it.
       - name: Install the matrix interpreter
         run: uv python install '${{ matrix.python-version }}'
       - name: Locked dependency set
