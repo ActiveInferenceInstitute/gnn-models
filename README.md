@@ -2,11 +2,15 @@
 
 **Preprint** · [DOI 10.5281/zenodo.25662379](https://doi.org/10.5281/zenodo.25662379) · [Methods manuscript](docs/manuscript/README.md)
 
-**Cite v2026.12.16** · [Version DOI 10.5281/zenodo.25308245](https://doi.org/10.5281/zenodo.25308245) · [All versions](https://doi.org/10.5281/zenodo.25308244) · [Source and Python packages](https://github.com/ActiveInferenceInstitute/gnn-models/releases/tag/v2026.12.16)
+**Cite v2027.1.1** · [All versions](https://doi.org/10.5281/zenodo.25308244) · [Archived v2026.12.16 DOI 10.5281/zenodo.25308245](https://doi.org/10.5281/zenodo.25308245) · [Releases](https://github.com/ActiveInferenceInstitute/gnn-models/releases)
 
 Select a Generalized Notation Notation model by stable ID, export the original Markdown or its public core model record, and check a stated scientific expectation. The three included cases cover a fully observable process, noisy binary observations, and a factorized model. Installation includes the examples and their records. The catalog works offline with the Python standard library.
 
 [Run a local check](#run-from-a-source-checkout) · [Follow the noisy observation](docs/tutorials/select-a-model.md) · [Read the data contract](docs/reference/catalog.md)
+
+## Version 2027.1.1
+
+Calendar version bump aligning `pyproject.toml`, `CITATION.cff`, `uv.lock`, and `.github/calendar-release.json` (`v2027.01.01`). Archived Zenodo version DOI `10.5281/zenodo.25308245` remains bound to `v2026.12.16`.
 
 ## Version 2026.12.16
 
