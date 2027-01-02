@@ -1,9 +1,8 @@
 name: CI
 
-# Pull requests run the check and package lanes. Documentation-only Markdown is
-# skipped (the patterns stay scoped to docs: the source-bound model and record
-# bytes under src/gnn_models/data are .md files and must still run CI). Pushes
-# run only for release tags so a merged PR is not verified twice on main;
+# Pull requests run the check and package lanes unless every changed file is
+# in a guide path below. The package README, manuscript inputs, and bundled
+# model data must still trigger CI. Pushes run CI for release tags, and
 # workflow_dispatch keeps manual re-verification available.
 permissions:
   contents: read
@@ -13,12 +12,13 @@ on:
     tags: ["v*"]
   pull_request:
     paths-ignore:
-      - "*.md"
-      - "docs/*.md"
-      - "docs/**/*.md"
+      - "docs/README.md"
+      - "docs/architecture/*.md"
+      - "docs/reference/*.md"
+      - "docs/tutorials/*.md"
       - ".github/GNN.md"
       - "proofs/README.md"
-      - "skills/**"
+      - "skills/**/*.md"
   workflow_dispatch: {}
 
 concurrency:
